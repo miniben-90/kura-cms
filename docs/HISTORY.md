@@ -3,6 +3,16 @@
 Dated log of the work, **newest first**: what was done, why, and how it was checked. The current status and the decisions
 are in `docs/ROADMAP.md`; add a section here at the end of each piece of work.
 
+## GitHub Actions updated to their latest versions (04/12/2026)
+- Every action pinned to the commit of its latest release (resolved with `git ls-remote --tags`): `actions/checkout` v4.4.0 →
+  v7.0.1, `actions/setup-node` v4.4.0 → v7.2.0, `actions/setup-python` v5.6.0 → v7.1.0, `docker/build-push-action` v6.19.2 →
+  v7.4.0, `docker/login-action` v3.7.0 → v4.8.0, `docker/metadata-action` v5.10.0 → v6.2.0, `docker/setup-buildx-action` v3.12.0
+  → v4.4.1, `taiki-e/install-action` v2.90.11 → v2.90.13. Already current: `Swatinem/rust-cache` v2.9.3, `dtolnay/rust-toolchain`
+  (`master` head unchanged).
+- Checked against each new version's `action.yml` (every input we pass still exists; all run on Node 24) and its breaking changes:
+  none applies (no `registry-url` / `always-auth` for setup-node, yarn caching already explicit, no `pull_request_target`, no
+  `DOCKER_BUILD_*` variables). The workflows parse; **not run yet**: the next push runs CI, the next `v*` tag the release.
+
 ## Administration guide; theme download (03/12/2026)
 - **Guide** `Documentation/08-administration.md` (linked from `Documentation/README.md`): day-to-day use for the site's owner, not
   developers: logging in, the sections, visibility / publication date / albums and sets, the Library (import, selection, inspector,

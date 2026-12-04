@@ -55,7 +55,7 @@ Licenses in `/app/licenses` (`LICENSE` = AGPL-3.0-or-later; `third-party/` = `RE
 The third-party list is **not versioned**: it is rebuilt with the image, so a dependency update (Dependabot included) needs no extra step.
 License compatibility itself is enforced by `cargo deny check licenses` (`audit.yml`, `server/deny.toml`).
 
-**Pinning** (since 27/11/2026): every GitHub Action is pinned by commit SHA with its version in a comment (`@<sha> # v4.4.0`), and the
+**Pinning** (since 27/11/2026): every GitHub Action is pinned by commit SHA with its version in a comment (`@<sha> # v7.0.1`), and the
 `Dockerfile` base images by digest (`node:22-bookworm-slim@sha256:…`): a moved tag cannot change what CI runs or what the image contains.
 Dependabot (`.github/dependabot.yml`, `github-actions` and `docker`) proposes the updates every week; review them like code.
 `dtolnay/rust-toolchain` has no version tags: it is pinned to a `master` commit and updated by hand (resolve with
