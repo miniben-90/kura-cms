@@ -73,4 +73,4 @@ tempfile      = { workspace = true }
 futures-util  = { workspace = true }
 http-body-util = "0.1"
 # Self-signed certificates for the HTTPS tests (tests/tls.rs, tls.rs); already in the tree through rustls-acme.
-rcgen         = { version = "0.13", default-features = false, features = ["ring", "pem"] }
+rcgen         = { version = "0.14", default-features = false, features = ["ring", "pem"] }
