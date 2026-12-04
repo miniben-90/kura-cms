@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}not-found{% endblock %}
+{% block content %}
+{#- Large "404" on the left, message and ways out on the right (one column on small screens). -#}
+<section class="lost">
+  <div>
+    <p class="eyebrow">404 / {{ t('page-not-found') }}</p>
+    <p class="lost__code" aria-hidden="true">404</p>
+  </div>
+  <div class="lost__side">
+    {#- `|` in the title starts a new line, as in the home page title. -#}
+    <h1>{% for line in t('not-found-title')|split("|") %}<span>{{ line|trim }}</span>{% endfor %}</h1>
+    <p>{{ t('page-not-found-text') }}</p>
+    <div class="lost__actions">
+      <a class="button" href="{{ url_for('home') }}">{{ ui.icon("arrow-left") }}{{ t('back-home') }}</a>
+      <a class="arrow-link" href="{{ url_for('albums') }}">{{ t('browse-albums') }}{{ ui.icon("arrow-up-right") }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

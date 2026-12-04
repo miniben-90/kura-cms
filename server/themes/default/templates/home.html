@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}home{% endblock %}
+{% block content %}
+{#- Sections are numbered in order of appearance ("01 / Featured"): a missing one shifts the next ones. -#}
+{%- set section = namespace(n=0) %}
+{#- Latest essay next to the photos (with at least two photos); the essays section then lists the others. -#}
+{%- set teaser = essays[0] if essays and photos and photos|length > 1 else none %}
+{%- set more_essays = essays[1:] if teaser else essays %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">{{ theme.settings.hero_eyebrow or t('hero-eyebrow') }}</p>
+    {#- `|` in the title setting starts a new line ("The everyday.|The infinite."). -#}
+    <h1>{% for line in (theme.settings.hero_title or site.title)|split("|") %}<span>{{ line|trim }}</span>{% endfor %}</h1>
+  </div>
+  {% if site.description or photos %}
+  <div class="hero__side">
+    {% if site.description %}<p>{{ site.description }}</p>{% endif %}
+    {% if photos %}<a class="arrow-link" href="{{ url_for('photos') }}">{{ t('explore-photos') }}{{ ui.icon("arrow-up-right") }}</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{% if photos %}
+{%- set section.n = section.n + 1 %}
+<section class="section">
+  {{ ui.section_head(section.n, t('featured') if featured else t('latest-photos'), more_url=url_for('featured') if featured else url_for('photos'), more_label=t('see-all') if featured else t('all-photos')) }}
+  <div class="feature{% if photos|length == 1 %} feature--single{% endif %}">
+    {{ ui.shot(photos[0], sizes="(min-width: 1024px) 62vw, 100vw", eager=true, main=true) }}
+    {% if photos|length > 1 %}
+    <div class="feature__side">
+      {{ ui.shot(photos[1], sizes="(min-width: 1024px) 30vw, 100vw") }}
+      {% if teaser %}
+      <article class="teaser">
+        <h3><a href="{{ teaser.url }}">{{ teaser.title }}</a></h3>
+        <p>{{ teaser.excerpt or (teaser.content|excerpt(160)) }}</p>
+      </article>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% if photos|length > 2 %}{{ ui.grid(photos[2:], layout=theme.settings.layout) }}{% endif %}
+</section>
+{% endif %}
+
+{% if albums %}
+{%- set section.n = section.n + 1 %}
+<section class="section">
+  {{ ui.section_head(section.n, t('collections'), title=t('explore-albums'), more_url=url_for('albums'), more_label=t('all-albums')) }}
+  {{ ui.album_cards(albums) }}
+</section>
+{% endif %}
+
+{% if more_essays %}
+{%- set section.n = section.n + 1 %}
+<section class="section">
+  {{ ui.section_head(section.n, t('journal'), title=t('latest-essays'), more_url=url_for('essays'), more_label=t('all-essays')) }}
+  {{ ui.essay_list(more_essays) }}
+</section>
+{% endif %}
+
+{% if not photos and not albums and not essays %}
+<p class="empty">{{ t('no-public-content') }}</p>
+{% endif %}
+{% endblock %}

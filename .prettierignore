@@ -1,0 +1,6 @@
+# MiniJinja templates: an HTML formatter breaks the `{{ … }}` / `{% … %}` syntax (especially inside <style>).
+server/themes/**/templates/
+# Generated files.
+server/themes/**/assets/style.css
+docs/openapi.json
+backoffice/src/api/schema.d.ts

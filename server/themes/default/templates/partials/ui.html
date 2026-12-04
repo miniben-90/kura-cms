@@ -1,0 +1,190 @@
+{#- Reusable components, documented in docs/THEMES.md ("Reusable components"). Macros do not see the page context:
+    everything goes through the arguments (the `t`, `url_for`, `image_url`, `srcset` and `asset` functions are available).
+    A child theme imports them with {% import "partials/ui.html" as ui %}; overriding this file replaces every macro. -#}
+
+{#- Responsive image in a frame: three animated dots (`img-loader`) wait behind the image, which covers them
+    as soon as it is displayed (pure CSS, see `.img-frame` in themes/default/theme.css). The frame is a <span>: a
+    <picture> may only contain <source> and <img>, and the macro is also used inside links. -#}
+{% macro picture(p, sizes="100vw", eager=false) -%}
+<span class="img-frame">
+  <span class="img-loader" aria-hidden="true"><i></i><i></i><i></i></span>
+  <picture>
+    <source type="image/webp" srcset="{{ srcset(p, format='webp') }}" sizes="{{ sizes }}">
+    <img src="{{ image_url(p, 'medium_large') }}" srcset="{{ srcset(p) }}" sizes="{{ sizes }}"
+         {% if p.width and p.height %}width="{{ p.width }}" height="{{ p.height }}" {% endif %}alt="{{ p.alt }}"
+         {% if eager %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>
+  </picture>
+</span>
+{%- endmacro %}
+
+{#- Inline SVG icon (`arrow-up-right`, `arrow-left`, `arrow-right`, `download`, `close`): the size and color of the text
+    (`.icon`), hidden from screen readers (the link text says what it does). -#}
+{% macro icon(name) -%}
+<svg class="icon icon--{{ name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == "arrow-up-right" %}<path d="M7 17 17 7M8 7h9v9"/>
+{%- elif name == "arrow-left" %}<path d="M19 12H5m6-6-6 6 6 6"/>
+{%- elif name == "arrow-right" %}<path d="M5 12h14m-6-6 6 6-6 6"/>
+{%- elif name == "download" %}<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>
+{%- elif name == "close" %}<path d="M6 6l12 12M18 6 6 18"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{#- Name of the site in the header and the footer (`site.logo`, docs/THEMES.md "Site logo"): the title, the logo, or both
+    (`mode`: the theme's `header_brand` setting; the title when no logo is uploaded). The logo is shown `height` CSS px high
+    (`md_height` from 768 px), set by the CSS of `.site-brand__logo`: the same values give the browser its width (`sizes`).
+    Its dark variant, if any, replaces it when the visitor's system is in dark mode. Alone, the logo carries the title
+    as its text; next to the title it is decorative. -#}
+{% macro brand(site, mode="title", height=40, md_height=none) -%}
+{%- set logo = site.logo if mode in ["logo", "logo_title"] else none %}
+{%- if logo -%}
+<picture>
+  {%- if logo.dark %}
+  <source media="(prefers-color-scheme: dark)" srcset="{{ logo.dark.srcset }}" sizes="{{ logo_sizes(logo.dark, height, md_height) }}" width="{{ logo.dark.width }}" height="{{ logo.dark.height }}">
+  {%- endif %}
+  <img class="site-brand__logo" src="{{ logo.src }}" srcset="{{ logo.srcset }}" sizes="{{ logo_sizes(logo, height, md_height) }}" width="{{ logo.width }}" height="{{ logo.height }}" alt="{{ "" if mode == "logo_title" else site.title }}">
+</picture>
+{%- endif %}
+{%- if not logo or mode == "logo_title" %}<span class="site-brand__title">{{ site.title }}</span>{% endif %}
+{%- endmacro %}
+
+{#- `sizes` of a logo displayed `height` CSS px high (`md_height` from 768 px): its width at that height. -#}
+{% macro logo_sizes(image, height, md_height=none) -%}
+{%- set ratio = image.width / image.height -%}
+{%- if md_height %}(min-width: 768px) {{ (md_height * ratio)|round|int }}px, {% endif %}{{ (height * ratio)|round|int }}px
+{%- endmacro %}
+
+{#- Two-digit number ("01", "12"): section numbers, positions, counts. -#}
+{% macro pad(n) %}{{ "0" if n < 10 }}{{ n }}{% endmacro %}
+
+{#- Head of a section: "01 / Label" (no number: the label alone), an optional <h2>, and on the right an optional link
+    (`more_url`, `more_label`) or a short text (`note`, e.g. a count). -#}
+{% macro section_head(number, label, title=none, more_url=none, more_label=none, note=none) -%}
+<div class="section-head">
+  <div>
+    <p class="eyebrow">{% if number %}{{ pad(number) }} / {% endif %}{{ label }}</p>
+    {% if title %}<h2>{{ title }}</h2>{% endif %}
+  </div>
+  {% if more_url %}<a class="arrow-link" href="{{ more_url }}">{{ more_label }}{{ icon("arrow-up-right") }}</a>
+  {%- elif note %}<span class="section-head__note">{{ note }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{#- Head of a page (album, lists): optional label, the <h1>, an optional text on the right. -#}
+{% macro page_head(title, eyebrow=none, lead=none) -%}
+<header class="page-head">
+  <div>
+    {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+    <h1>{{ title }}</h1>
+  </div>
+  {% if lead %}<p class="page-head__lead">{{ lead }}</p>{% endif %}
+</header>
+{%- endmacro %}
+
+{% macro grid(photos, layout="masonry", album=none) -%}
+<ul class="photo-grid photo-grid--{{ layout }}">
+  {% for p in photos -%}
+  <li>
+    <a href="{{ url_for('photo', slug=p.slug, album=album) if album else p.url }}">
+      {{ picture(p, sizes="(min-width: 1100px) 22vw, (min-width: 700px) 33vw, 50vw") }}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{%- endmacro %}
+
+{#- A photo with its title and the start of its caption below (home page). `main`: the large one. -#}
+{% macro shot(p, sizes="100vw", eager=false, main=false) -%}
+<figure class="shot{% if main %} shot--main{% endif %}">
+  <a href="{{ p.url }}">{{ picture(p, sizes=sizes, eager=eager) }}</a>
+  {% if p.title or p.caption %}<figcaption><span>{{ p.title or "" }}</span>{% if p.caption %}<small>{{ p.caption|plain|excerpt(60) }}</small>{% endif %}</figcaption>{% endif %}
+</figure>
+{%- endmacro %}
+
+{#- Album cards: cover, title with an arrow, summary and photo count. `large`: two columns, serif titles (album page). -#}
+{% macro album_cards(albums, large=false) -%}
+{%- set sizes = "(min-width: 1024px) 45vw, (min-width: 640px) 50vw, 100vw" if large else "(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" -%}
+<ul class="cards{% if large %} cards--large{% endif %}">
+  {% for a in albums -%}
+  <li class="card">
+    <a href="{{ a.url }}">
+      {% if a.cover %}{{ picture(a.cover, sizes=sizes) }}{% else %}<div class="card__empty"></div>{% endif %}
+      <span class="card__head"><span class="card__title">{{ a.title }}</span>{{ icon("arrow-up-right") }}</span>
+      {% if a.summary or a.photo_count %}
+      <span class="card__foot">
+        <span>{{ a.summary or "" }}</span>
+        <span class="card__meta">{% if a.photo_count %}{{ t('photo-count', count=a.photo_count) }}{% endif %}</span>
+      </span>
+      {% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{%- endmacro %}
+
+{% macro pagination(p) -%}
+{% if p.total_pages > 1 -%}
+<nav class="pagination" aria-label="{{ t('pagination') }}">
+  {% if p.prev_url %}<a rel="prev" href="{{ p.prev_url }}">{{ icon("arrow-left") }}{{ t('previous') }}</a>{% endif %}
+  <ol>
+    {% for l in p.pages -%}
+    <li>{% if l.current %}<span aria-current="page">{{ l.number }}</span>{% else %}<a href="{{ l.url }}">{{ l.number }}</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if p.next_url %}<a rel="next" href="{{ p.next_url }}">{{ t('next') }}{{ icon("arrow-right") }}</a>{% endif %}
+</nav>
+{%- endif %}
+{%- endmacro %}
+
+{% macro essay_list(essays) -%}
+<ul class="essays">
+  {% for e in essays -%}
+  <li>
+    {% if e.published_at %}<time datetime="{{ e.published_at }}">{{ e.published_at|format_date }}</time>{% endif %}
+    <div>
+      <h3><a href="{{ e.url }}">{{ e.title }}</a></h3>
+      <p>{{ e.excerpt or (e.content|excerpt(200)) }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{%- endmacro %}
+
+
+{#- Main menu links: photos, albums, essays, then the pages of the menu (`nav`). Only the links, so the same macro serves a
+    desktop bar and a mobile menu; `link_class` is put on every link. `here` (path of the page, see base.html): the link of
+    the current section gets `aria-current="page"` (the link itself, or a page below it: `/photos/…` for Photos). -#}
+{% macro nav_links(nav, link_class=none, here=none) -%}
+<a{{ nav_attrs(url_for('photos'), link_class, here) }}>{{ t('photos') }}</a>
+<a{{ nav_attrs(url_for('albums'), link_class, here) }}>{{ t('albums') }}</a>
+<a{{ nav_attrs(url_for('essays'), link_class, here) }}>{{ t('essays') }}</a>
+{% for item in nav %}<a{{ nav_attrs(item.url, link_class, here) }}>{{ item.title }}</a>{% endfor %}
+{%- endmacro %}
+
+{% macro nav_attrs(url, link_class, here) -%}
+{%- if link_class %} class="{{ link_class }}"{% endif %} href="{{ url }}"
+{%- if here and (here == url or here is startingwith(url ~ "/") or here is startingwith(url ~ "?")) %} aria-current="page"{% endif -%}
+{%- endmacro %}
+
+{#- Language switcher (`languages` variable): renders nothing when the site has a single language. The current language
+    gets `current_class` and `aria-current`. -#}
+{% macro language_switcher(languages, class=none, link_class=none, current_class="font-bold") -%}
+{%- if languages|length > 1 %}
+<nav{% if class %} class="{{ class }}"{% endif %} aria-label="{{ t('nav-languages') }}">
+  {% for l in languages %}{% set cls = [link_class, current_class if l.current]|select|join(' ') %}<a{% if cls %} class="{{ cls }}"{% endif %} href="{{ l.url }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}>{{ l.name }}</a>{% endfor %}
+</nav>
+{%- endif %}
+{%- endmacro %}
+
+{#- Featured photo of an essay or a page (`featured_photo` variable); nothing when there is none. -#}
+{% macro featured_photo(photo) -%}
+{% if photo %}<figure class="photo__figure">{{ picture(photo, sizes="(min-width: 900px) 800px, 100vw", eager=true) }}</figure>{% endif %}
+{%- endmacro %}
+
+{#- Category and tag links ("pills"); nothing when both lists are empty. -#}
+{% macro taxonomy(categories=[], tags=[]) -%}
+{% if categories or tags %}<p class="taxonomy">
+  {%- for c in categories %}<a class="pill" href="{{ c.url }}">{{ c.title }}</a>{% endfor %}
+  {%- for tag in tags %}<a class="pill pill--tag" href="{{ tag.url }}" rel="tag">#{{ tag.name }}</a>{% endfor -%}
+</p>{% endif %}
+{%- endmacro %}

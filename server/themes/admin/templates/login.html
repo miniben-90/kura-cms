@@ -1,0 +1,18 @@
+{#- Variables: csrf, next, email, error (optional). -#}
+{% extends "base.html" %}
+{% from "_macros.html" import error_box, heading %}
+{% block content %}
+{{ heading(t('administration')) }}
+{{ error_box(error) }}
+<form method="post" action="/admin/login" class="space-y-4">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <label class="block text-muted-foreground">{{ t('email') }}
+    <input class="field mt-1" type="email" name="email" value="{{ email }}" autocomplete="username" required autofocus>
+  </label>
+  <label class="block text-muted-foreground">{{ t('password') }}
+    <input class="field mt-1" type="password" name="password" autocomplete="current-password" required>
+  </label>
+  <button class="btn btn-primary" type="submit">{{ t('log-in') }}</button>
+</form>
+{% endblock %}

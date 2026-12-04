@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}photos{% endblock %}
+{% block content %}
+{{ ui.page_head(t('photos'), eyebrow=t('photo-count', count=pagination.total) if photos else none, lead=site.description) }}
+{% if photos %}
+{{ ui.grid(photos, layout=theme.settings.layout) }}
+{{ ui.pagination(pagination) }}
+{% else %}
+<p class="empty">{{ t('no-photos') }}</p>
+{% endif %}
+{% endblock %}

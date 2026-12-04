@@ -1,0 +1,8 @@
+# Python packages of the end-to-end scenarios (run.py), pinned: CI installs them (job e2e).
+# Updated by Dependabot (pip, /backoffice/e2e). Browsers: python -m playwright install chromium (or the installed Chrome),
+# and Firefox for the Selenium scenarios (geckodriver is found by Selenium Manager).
+numpy==2.5.5
+pillow==13.0.0
+playwright==1.65.2
+requests==2.34.2
+selenium==4.53.0

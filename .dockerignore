@@ -1,0 +1,16 @@
+.git
+.github
+**/target
+**/node_modules
+**/dist
+reference
+docs/screenshots
+*.zip
+**/.env
+# Local uploads of a development server (personal photos): never in the build context.
+server/storage
+THIRD_PARTY_LICENSES
+# Themes installed from the administration of a development server: only the bundled ones go into the image.
+server/themes/*
+!server/themes/default
+!server/themes/admin

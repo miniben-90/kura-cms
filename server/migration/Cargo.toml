@@ -1,0 +1,19 @@
+[package]
+name         = "migration"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+publish.workspace      = true
+license.workspace      = true
+
+[lib]
+name = "migration"
+path = "src/lib.rs"
+# No doc-tests in this crate: skips a rustdoc pass on every `cargo test`.
+doctest = false
+
+[dependencies]
+entity            = { workspace = true }
+async-trait       = { workspace = true }
+tokio             = { workspace = true }
+sea-orm-migration = { workspace = true, features = ["sqlx-postgres", "sqlx-sqlite"] }

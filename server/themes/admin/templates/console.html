@@ -1,0 +1,12 @@
+{#- Fallback console (no administration application installed). Variables: user_email, csrf. -#}
+{% extends "base.html" %}
+{% from "_macros.html" import heading %}
+{% block content %}
+{{ heading(t('administration')) }}
+<p class="mb-3">{{ t('logged-in-as') }} <strong>{{ user_email }}</strong>.</p>
+<p class="muted mb-5 text-muted-foreground">{{ t('console-not-installed') }}</p>
+<form method="post" action="/admin/logout">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="btn btn-secondary" type="submit">{{ t('log-out') }}</button>
+</form>
+{% endblock %}

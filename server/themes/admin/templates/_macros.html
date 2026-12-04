@@ -1,0 +1,8 @@
+{#- Fragments shared by the administration forms. -#}
+{% macro error_box(error) %}
+{%- if error %}<p class="error mb-4 rounded-md border border-destructive px-3 py-2 text-destructive" role="alert">{{ error }}</p>{% endif -%}
+{% endmacro %}
+
+{% macro heading(text) %}
+<h1 class="mb-5 text-lg font-semibold">{{ text }}</h1>
+{% endmacro %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}essay{% endblock %}
+{% block content %}
+<article class="text">
+  <header>
+    <p class="eyebrow"><a href="{{ url_for('essays') }}">{{ t('journal') }}</a></p>
+    <h1 data-title>{{ text.title }}</h1>
+    {% if text.published_at %}<time datetime="{{ text.published_at }}">{{ text.published_at|format_date }}</time>{% endif %}
+  </header>
+  {{ ui.featured_photo(featured_photo) }}
+  <div class="prose">{{ text.body|safe }}</div>
+  {{ ui.taxonomy(tags=tags) }}
+</article>
+{% endblock %}

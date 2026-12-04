@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}albums{% endblock %}
+{% block content %}
+{{ ui.page_head(t('albums'), eyebrow=t('collection-count', count=albums|length, number=ui.pad(albums|length)|string) if albums else none) }}
+{% if albums %}{{ ui.album_cards(albums) }}{% else %}<p class="empty">{{ t('no-albums') }}</p>{% endif %}
+{% endblock %}

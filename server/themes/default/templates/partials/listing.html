@@ -1,0 +1,19 @@
+{#- Layout shared by the tag and category pages: a title, the photo grid with its pagination, then the essays.
+    A page extends it and fills `body_class`, `listing_title` and optionally `listing_eyebrow`. -#}
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{% block listing_eyebrow %}{% endblock %}</p>
+    <h1>{% block listing_title %}{% endblock %}</h1>
+  </div>
+</header>
+{% if photos %}
+<section class="section">
+  {{ ui.section_head(none, t('photos'), note=t('photo-count', count=pagination.total)) }}
+  {{ ui.grid(photos, layout=theme.settings.layout) }}{{ ui.pagination(pagination) }}
+</section>
+{% endif %}
+{% if essays %}<section class="section">{{ ui.section_head(none, t('essays')) }}{{ ui.essay_list(essays) }}</section>{% endif %}
+{% endblock %}

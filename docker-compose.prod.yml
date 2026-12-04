@@ -1,0 +1,43 @@
+# Deployment: application + PostgreSQL. Copy `.env.prod.example` to `.env`, adapt it, then:
+#   docker compose -f docker-compose.prod.yml up -d
+#   docker compose -f docker-compose.prod.yml exec app kura-cms-server create-admin --email me@example.com
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kura_cms
+      POSTGRES_USER: kura
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: ["db-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kura -d kura_cms"]
+      interval: 5s
+      retries: 20
+
+  app:
+    image: ${KURA_IMAGE:-ghcr.io/OWNER/kura-cms:latest}
+    # To build locally instead of pulling the image: uncomment.
+    # build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://kura:${POSTGRES_PASSWORD}@db:5432/kura_cms
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL in .env}
+      # Where the source code of the running version can be obtained (AGPL section 13), shown in the administration.
+      SOURCE_URL: ${SOURCE_URL:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      # /api/health from outside the container (external monitor); the container's own health check works either way.
+      HEALTH_PUBLIC: ${HEALTH_PUBLIC:-false}
+    # `PORT` is the published address (Documentation/02-install-docker.md). Loopback by default: with TRUST_PROXY=true,
+    # a client reaching the port directly could pick its own address through X-Forwarded-For (login limit bypassed).
+    ports: ["${PORT:-127.0.0.1:8080}:8080"]
+    # The data, and the themes installed from the administration (Site → Themes), each in a volume of its own.
+    volumes: ["storage:/data", "themes:/themes"]
+
+volumes:
+  db-data:
+  storage:
+  themes:

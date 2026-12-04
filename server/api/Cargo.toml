@@ -1,0 +1,76 @@
+[package]
+name         = "api"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+publish.workspace      = true
+license.workspace      = true
+autotests              = false
+
+[lib]
+name = "api"
+path = "src/lib.rs"
+# No doc-tests in this crate: skips a rustdoc pass on every `cargo test`.
+doctest = false
+
+# A single integration test binary (`tests/integration.rs`): one link instead of twelve.
+[[test]]
+name = "integration"
+path = "tests/integration.rs"
+
+[dependencies]
+entity             = { workspace = true }
+migration          = { workspace = true }
+anyhow             = { workspace = true }
+async-trait        = { workspace = true }
+argon2             = { workspace = true }
+base64             = { workspace = true }
+chrono             = { workspace = true }
+getrandom          = { workspace = true }
+sha2               = { workspace = true }
+subtle             = { workspace = true }
+axum               = { workspace = true }
+dotenvy            = { workspace = true }
+fast_image_resize  = { workspace = true }
+image              = { workspace = true }
+jpeg-encoder       = { workspace = true }
+kamadak-exif       = { workspace = true }
+minijinja          = { workspace = true, features = ["serde", "json"]}
+moka               = { workspace = true }
+moxcms             = { workspace = true }
+ammonia            = { workspace = true }
+pulldown-cmark     = { workspace = true }
+serde              = { workspace = true }
+serde_json         = { workspace = true }
+thiserror          = { workspace = true }
+utoipa             = { workspace = true }
+utoipa-axum        = { workspace = true }
+tokio              = { workspace = true }
+tokio-util         = { workspace = true }
+toml               = { workspace = true }
+zip                = { workspace = true }
+tower-http         = { workspace = true }
+webp               = { workspace = true }
+tracing            = { workspace = true }
+log                = { workspace = true }
+tracing-subscriber = { workspace = true }
+sea-orm            = { workspace = true, features = ["sqlx-postgres", "sqlx-sqlite"] }
+clap               = { workspace = true, features = ["derive"] }
+tower              = { workspace = true }
+hyper              = { workspace = true }
+hyper-util         = { workspace = true }
+rustls             = { workspace = true }
+tokio-rustls       = { workspace = true }
+rustls-acme        = { workspace = true }
+futures-util       = { workspace = true }
+icu_locale         = { workspace = true }
+icu_datetime       = { workspace = true }
+fluent-bundle      = { workspace = true }
+unic-langid        = { workspace = true }
+
+[dev-dependencies]
+tempfile      = { workspace = true }
+futures-util  = { workspace = true }
+http-body-util = "0.1"
+# Self-signed certificates for the HTTPS tests (tests/tls.rs, tls.rs); already in the tree through rustls-acme.
+rcgen         = { version = "0.13", default-features = false, features = ["ring", "pem"] }

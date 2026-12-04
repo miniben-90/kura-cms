@@ -1,0 +1,62 @@
+name: Dependency audit
+
+# Known vulnerabilities in Rust crates (cargo-deny, RustSec) and npm packages (yarn npm audit).
+# Policy (docs/DEPLOY.md): advisories are **warnings**; the job fails only for a vulnerability scored CVSS >= 9.0
+# (npm: severity "critical", the same threshold). Licenses and crate sources (server/deny.toml) are real errors.
+# Also runs every week: a new advisory can appear without any change in this repository.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1" # Mondays, 05:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust crates (cargo-deny)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-deny
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      # Pinned: this job must not run code that changed since it was reviewed (CVSS 3.x and 4.0 since cvss 3.0).
+      - run: pip install cvss==3.6
+      - name: Licenses, sources, bans (errors) and advisories (warnings)
+        run: cargo deny check -W vulnerability -W unmaintained -W unsound -W yanked
+      - name: Fail on critical vulnerabilities (CVSS >= 9.0)
+        run: |
+          cargo deny --format json check advisories 2> deny.json || true
+          python ../.github/scripts/advisory_gate.py deny.json --threshold 9.0
+
+  npm:
+    name: npm packages (yarn npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # yarn 4 (`packageManager` field) through corepack, enabled before setup-node so that its cache finds yarn.
+      - run: corepack enable
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: yarn
+      - run: yarn install --immutable --mode=skip-build
+      - name: Every advisory (warning only)
+        run: yarn npm audit --all --recursive || echo "::warning::npm advisories found (see the log above); only critical ones fail this job"
+      - name: Fail on critical advisories (CVSS >= 9.0)
+        run: yarn npm audit --all --recursive --severity critical

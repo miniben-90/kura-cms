@@ -1,0 +1,82 @@
+@custom-variant dark (&:is(.dark *));
+
+/* Dark theme inspired by Koken's administration: neutral backgrounds, orange accent. */
+.dark {
+  --background: #141414;
+  --foreground: #e7e7e7;
+  --panel: #1a1a1a;
+  --panel-2: #202020;
+  --border: #2c2c2c;
+  --muted: #232323;
+  --muted-foreground: #8d8d8d;
+  --primary: #f26b21;
+  --primary-foreground: #140a04;
+  --accent: #2a2a2a;
+  --accent-foreground: #f2f2f2;
+  --destructive: #e5484d;
+  --ring: #f26b21;
+  --radius: 0.375rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* During a drag and drop: grab cursor everywhere, no text selection. */
+.is-dragging,
+.is-dragging * {
+  @apply cursor-grabbing! select-none!;
+}
+
+/* Rules written with `@apply` (docs/THEMES.md, "CSS of the bundled themes"); plain CSS only where no utility exists. */
+@layer base {
+  * {
+    @apply border-border;
+    /* No utility for these (Tailwind 4). */
+    scrollbar-width: thin;
+    scrollbar-color: #333 transparent;
+  }
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+  body {
+    @apply m-0 bg-background font-sans text-[13px] text-foreground;
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+  /* Arrow of native dropdowns (`appearance: none` removes it): inline image, allowed by `img-src data:`. */
+  select {
+    @apply bg-size-[12px] bg-position-[right_0.6rem_center] bg-no-repeat;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238d8d8d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-1 outline-ring outline-solid;
+  }
+  ::-webkit-scrollbar {
+    @apply size-2.5;
+  }
+  /* Fixed radius: `--radius` is only defined under `.dark`. */
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-[6px] border-2 border-background bg-[#333] hover:bg-[#444];
+  }
+}

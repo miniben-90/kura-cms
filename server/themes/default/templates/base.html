@@ -1,0 +1,59 @@
+<!doctype html>
+{#- Right-to-left scripts (Arabic, Hebrew, Persian, Urdu): the layout uses logical properties (start / end), arrows are mirrored. -#}
+{%- set rtl = locale in ["ar", "he", "fa", "ur"] or locale[:3] in ["ar-", "he-", "fa-", "ur-"] %}
+<html lang="{{ locale }}" dir="{{ "rtl" if rtl else "ltr" }}">
+{% import "partials/ui.html" as ui -%}
+{#- Path of the page (canonical URL without the site address): marks the current section in the menu. -#}
+{%- set here = seo.canonical[site.base_url|length:] if seo.canonical and site.base_url and seo.canonical is startingwith(site.base_url) else none %}
+<head>
+  {% include "partials/head.html" %}
+  {% block head %}{% endblock %}
+</head>
+<body class="page-{% block body_class %}default{% endblock %}{% if theme.settings.protect_images %} protect-images{% endif %} flex min-h-screen flex-col bg-background text-foreground">
+  <a class="skip" href="#content">{{ t('skip-to-content') }}</a>
+  <header class="site-header sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-xl">
+    <div class="frame flex h-16 items-center justify-between gap-6 md:h-24">
+      <a class="site-title site-brand font-serif text-[22px] tracking-[-0.01em]" href="{{ url_for('home') }}">{{ ui.brand(site, theme.settings.header_brand, 40, 56) }}</a>
+      <nav class="hidden items-center gap-9 text-[14px] md:flex" aria-label="{{ t('nav-main') }}">
+        {{ ui.nav_links(nav, link_class="nav-link", here=here) }}
+      </nav>
+      {#- Mobile menu without JavaScript (CSP): <details> opens and closes by itself; the page does not scroll while it is open. -#}
+      <details class="mobile-nav group relative md:hidden">
+        <summary class="grid size-10 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden" aria-label="{{ t('nav-menu') }}">
+          <span class="space-y-1.5" aria-hidden="true">
+            <i class="block h-px w-5 bg-foreground transition group-open:translate-y-[3.5px] group-open:rotate-45"></i>
+            <i class="block h-px w-5 bg-foreground transition group-open:translate-y-[-3.5px] group-open:-rotate-45"></i>
+          </span>
+        </summary>
+        <div class="mobile-menu">
+          <nav class="mobile-menu__links flex flex-col" aria-label="{{ t('nav-main-mobile') }}">
+            {{ ui.nav_links(nav, here=here) }}
+          </nav>
+          <div class="mobile-menu__foot">
+            <a href="{{ url_for('feed') }}">{{ t('atom-feed') }}</a>
+            {{ ui.language_switcher(languages, class="flex flex-wrap gap-x-7", current_class=none) }}
+          </div>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main id="content" class="frame">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer bg-muted">
+    <div class="frame flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-9">
+      <div>
+        <a class="site-brand site-brand--footer font-serif text-[20px] tracking-[-0.01em]" href="{{ url_for('home') }}">{{ ui.brand(site, theme.settings.header_brand, 32) }}</a>
+        {% if theme.settings.tagline %}<p class="m-0 mt-1.5 text-[12px] text-muted-foreground">{{ theme.settings.tagline }}</p>{% endif %}
+        {% if site.copyright %}<p class="m-0 mt-1 text-[12px] text-muted-foreground">{{ site.copyright }}</p>{% endif %}
+      </div>
+      <div class="site-footer__links flex flex-wrap items-center gap-x-7 text-[12px] text-muted-foreground">
+        <a href="{{ url_for('feed') }}">{{ t('atom-feed') }}</a>
+        {{ ui.language_switcher(languages, class="flex flex-wrap gap-x-7", current_class=none) }}
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

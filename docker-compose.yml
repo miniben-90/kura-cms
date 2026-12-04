@@ -1,0 +1,16 @@
+# PostgreSQL development database.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: kura_cms
+      POSTGRES_USER: kura
+      POSTGRES_PASSWORD: kura
+    ports: ["5432:5432"]
+    volumes: ["db-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kura -d kura_cms"]
+      interval: 5s
+      retries: 20
+volumes:
+  db-data:

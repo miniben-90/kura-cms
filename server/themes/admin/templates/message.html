@@ -1,0 +1,8 @@
+{#- Simple message (rejected request…). Variables: heading, message (optional), back_url. -#}
+{% extends "base.html" %}
+{% from "_macros.html" import heading as h %}
+{% block content %}
+{{ h(heading) }}
+{% if message %}<p class="mb-4">{{ message }}</p>{% endif %}
+<p><a class="text-primary underline" href="{{ back_url }}">{{ t('back') }}</a></p>
+{% endblock %}

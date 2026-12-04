@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}page{% endblock %}
+{% block content %}
+<article class="text">
+  <header>
+    <h1 data-title>{{ text.title }}</h1>
+  </header>
+  {{ ui.featured_photo(featured_photo) }}
+  <div class="prose">{{ text.body|safe }}</div>
+</article>
+{% endblock %}

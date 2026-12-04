@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}essays{% endblock %}
+{% block content %}
+{{ ui.page_head(t('essays'), eyebrow=t('journal')) }}
+{% if essays %}{{ ui.essay_list(essays) }}{{ ui.pagination(pagination) }}{% else %}<p class="empty">{{ t('no-essays') }}</p>{% endif %}
+{% endblock %}

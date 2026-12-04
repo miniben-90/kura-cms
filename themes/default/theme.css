@@ -1,0 +1,950 @@
+/* Default theme: Tailwind sources. Output: server/themes/default/assets/style.css (`yarn css:build`, versioned).
+   Rules are written with `@apply` (Tailwind utilities and the tokens below). Tailwind only scans the templates, so the
+   classes produced by the server (`kura-*` text blocks, pagination…) are defined here in `@layer components`: `@apply`
+   is compiled whether or not a template uses the class. Plain CSS only where no utility exists. */
+@import "tailwindcss" source(none);
+@source "../../server/themes/default/templates";
+
+/* Fonts shipped with the theme (SIL Open Font License, `assets/fonts/LICENSE-*.txt`): Lora for titles, Inter for the
+   interface. Variable fonts (one file covers every weight), Latin and Latin Extended subsets: a browser only downloads the
+   subsets a page uses (`unicode-range`); other scripts fall back to the system fonts of `--font-*`. URLs are relative to
+   assets/style.css. */
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("fonts/lora-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("fonts/lora-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* No JavaScript on the site: dark mode follows the visitor's preference (default `dark:` variant).
+   Warm neutrals: paper white and ink in light mode, charcoal and chalk in dark mode. */
+:root {
+  color-scheme: light dark;
+  /* Accent color: derived from the primary color (complementary hue), light and dark values. Not a setting of this theme;
+     a theme that declares an `accent_color` setting overrides it from <head> (base.html). Used for links inside texts. */
+  --accent: oklch(from var(--primary) 0.45 0.14 calc(h + 180));
+  /* Text on an accent background (solid button block): readable on both accent values. */
+  --accent-foreground: oklch(1 0 0);
+  --background: oklch(0.979 0.004 84);
+  --foreground: oklch(0.285 0.007 70);
+  --card: oklch(0.979 0.004 84);
+  --card-foreground: oklch(0.285 0.007 70);
+  --primary: oklch(0.2838 0.0093 67.4395);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.9129 0.0071 88.6458);
+  --secondary-foreground: oklch(0.4237 0.0093 61.2603);
+  /* `muted`: footer band and image placeholders. */
+  --muted: oklch(0.945 0.005 85);
+  --muted-foreground: oklch(0.55 0.01 70);
+  --destructive: oklch(0.5476 0.0425 30.6301);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.9 0.006 80);
+  --input: oklch(0.9 0.006 80);
+  --ring: oklch(0.5943 0.0251 67.3138);
+  --radius: 0.5rem;
+  --gap: 16px;
+  --measure: 68ch;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: oklch(from var(--primary) 0.78 0.12 calc(h + 180));
+    --accent-foreground: oklch(0.215 0.002 90);
+    --background: oklch(0.215 0.002 90);
+    --foreground: oklch(0.935 0.005 85);
+    --card: oklch(0.235 0.003 80);
+    --card-foreground: oklch(0.935 0.005 85);
+    --primary: oklch(0.8781 0.007 67.7339);
+    --primary-foreground: oklch(0.2741 0.0047 67.6302);
+    --secondary: oklch(0.3613 0.0044 67.6875);
+    --secondary-foreground: oklch(0.9163 0.0058 84.5672);
+    --muted: oklch(0.245 0.004 80);
+    --muted-foreground: oklch(0.72 0.01 80);
+    --border: oklch(0.33 0.004 80);
+    --input: oklch(0.33 0.004 80);
+    --ring: oklch(0.7114 0.0185 67.5245);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  /* `accent`: links inside texts and highlights (text-accent, bg-accent…); `accent-foreground`: text on an accent background. */
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Shipped fonts first (@font-face above), then the system ones. */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Lora", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-[15px]/[1.6] text-foreground antialiased;
+  }
+  /* Interface links are neutral (menus, cards, "All photos ↗"); links inside texts use the accent (`.prose a`). */
+  a {
+    @apply text-inherit no-underline;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-foreground outline-solid;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply m-0 font-serif leading-[1.1] font-normal tracking-[-0.015em] text-balance;
+  }
+  h1 {
+    @apply text-[clamp(2.25rem,5vw,3.75rem)];
+  }
+  h2 {
+    @apply text-[clamp(1.6rem,3vw,2.5rem)];
+  }
+  h3 {
+    @apply text-[1.4rem];
+  }
+  p {
+    @apply my-[1em];
+  }
+  time {
+    @apply text-[0.875rem] text-muted-foreground;
+  }
+}
+
+@layer components {
+  /* Layout: the same frame for the header, the content and the footer (base.html). */
+  .frame {
+    @apply mx-auto w-full max-w-360 px-5 md:px-10 lg:px-18;
+  }
+  /* The body is a column (base.html): the content takes the free height, the footer stays at the bottom of short pages. */
+  main {
+    @apply flex-1 pb-20;
+  }
+  .skip {
+    /* Off screen on the start side: never scrollable, in both directions (left to right and right to left). */
+    @apply absolute -start-[999px];
+  }
+  .skip:focus {
+    @apply start-2 top-2 z-100 bg-card px-3 py-2;
+  }
+
+  /* Header: site title in the serif face, quiet menu; the current section in the text color. Hover effects (`:hover` in
+     these rules) sit in `@media (hover: hover)`: on a touch screen a tap would leave them on. */
+  .nav-link {
+    @apply relative py-2 text-muted-foreground transition-[color] duration-[180ms] ease-[ease] hover:text-foreground;
+  }
+  .nav-link[aria-current] {
+    @apply text-foreground;
+  }
+  .nav-link::after {
+    @apply absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-current transition-[scale] duration-[220ms] ease-[ease] content-[''];
+  }
+  @media (hover: hover) {
+    .nav-link:hover::after {
+      @apply origin-left scale-x-100;
+    }
+  }
+
+  /* Mobile menu (base.html, a <details> without JavaScript): a panel over the whole screen below the header, large serif
+     links, the languages and the feed at the bottom. Hidden from md, where the bar shows the menu. */
+  .mobile-menu {
+    @apply fixed inset-x-0 top-16 flex h-[calc(100dvh-4rem)] flex-col overflow-y-auto bg-background px-5 pt-4 pb-8;
+  }
+  .mobile-menu__links a {
+    @apply flex min-h-14 items-center border-b font-serif text-[28px] tracking-[-0.01em] text-muted-foreground;
+  }
+  .mobile-menu__links a[aria-current] {
+    @apply text-foreground;
+  }
+  .mobile-menu__foot {
+    @apply mt-auto flex flex-wrap items-center gap-x-7 pt-10 text-[14px] text-muted-foreground;
+  }
+  .mobile-menu__foot a {
+    @apply inline-flex min-h-11 items-center;
+  }
+  .mobile-menu__foot a[aria-current] {
+    @apply text-foreground;
+  }
+  body:has(.mobile-nav[open]) {
+    @apply overflow-hidden md:overflow-auto;
+  }
+  /* Site name: logo and/or title (`ui.brand`). The logo heights match the `height` / `md_height` given to the macro. */
+  .site-brand {
+    @apply inline-flex max-w-full min-w-0 items-center gap-3;
+  }
+  .site-brand picture {
+    @apply contents;
+  }
+  .site-brand__logo {
+    @apply block h-10 w-auto max-w-[min(60vw,22rem)] object-contain object-left md:h-14 rtl:object-right;
+  }
+  .site-brand--footer .site-brand__logo {
+    @apply h-8 md:h-8;
+  }
+  /* Footer links: a tall enough touch target on phones. */
+  .site-footer__links a {
+    @apply inline-flex min-h-11 items-center transition-colors hover:text-foreground md:min-h-0;
+  }
+  .site-footer__links a[aria-current] {
+    @apply text-foreground;
+  }
+
+  /* Small uppercase label above a title or a section ("01 / Featured", "Technical data"). */
+  .eyebrow {
+    @apply m-0 font-sans text-[11px]/[1.4] font-medium tracking-[0.18em] text-muted-foreground uppercase;
+  }
+  /* Scripts without capitals, or whose letters join (Arabic, Hebrew, CJK): the letter spacing tuned for Latin (wide on labels,
+     tight on serif titles) would break or crowd them, and 11 px is too small for their characters. */
+  html:is(:lang(ar), :lang(fa), :lang(he), :lang(ur), :lang(ja), :lang(ko), :lang(zh)) * {
+    @apply tracking-normal!;
+  }
+  html:is(:lang(ar), :lang(fa), :lang(he), :lang(ur), :lang(ja), :lang(ko), :lang(zh)) .eyebrow {
+    @apply text-[12.5px];
+  }
+  .eyebrow a {
+    @apply transition-[color] hover:text-foreground;
+  }
+  /* Inline SVG icons (`ui.icon`): the size of the text, its color. */
+  .icon {
+    @apply inline-block size-[1em] shrink-0 align-[-0.125em];
+  }
+  /* Text link with an arrow ("All photos ↗"): the arrow moves on hover. */
+  .arrow-link {
+    @apply inline-flex items-center gap-1.5 text-[13px] text-foreground;
+  }
+  .arrow-link .icon {
+    @apply transition-[translate] duration-200 ease-out;
+  }
+  @media (hover: hover) {
+    .arrow-link:hover .icon {
+      @apply translate-x-0.5 -translate-y-0.5;
+    }
+  }
+  .back-link {
+    @apply inline-flex items-center gap-2 text-[14px] text-muted-foreground transition-[color] hover:text-foreground;
+  }
+  .back-link .icon {
+    @apply transition-[translate] duration-200 ease-out;
+  }
+  @media (hover: hover) {
+    .back-link:hover .icon {
+      @apply -translate-x-0.5;
+    }
+  }
+  /* Right to left: direction arrows point the other way, and so does their hover movement. */
+  [dir="rtl"] :is(.icon--arrow-left, .icon--arrow-right, .icon--arrow-up-right) {
+    @apply -scale-x-100;
+  }
+  @media (hover: hover) {
+    [dir="rtl"] :is(.arrow-link:hover .icon, .card a:hover .card__head .icon) {
+      @apply -translate-x-0.5;
+    }
+    [dir="rtl"] .back-link:hover .icon {
+      @apply translate-x-0.5;
+    }
+  }
+
+  /* Home: large title on the left, description and link on the right. */
+  .hero {
+    @apply grid items-end gap-x-16 gap-y-8 pt-14 pb-12 md:pt-18 md:pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,330px)];
+  }
+  .hero h1 {
+    @apply mt-5 text-[clamp(2.75rem,7.2vw,5.5rem)] leading-[1.02] tracking-[-0.025em];
+  }
+  .hero h1 span {
+    @apply block;
+  }
+  .hero__side {
+    @apply text-[15px] text-muted-foreground;
+  }
+  .hero__side p {
+    @apply mt-0 mb-5 whitespace-pre-line;
+  }
+
+  /* Solid button (404 page): text color background, page color text. */
+  .button {
+    @apply inline-flex items-center gap-2.5 bg-foreground px-6 py-4 text-[14px] leading-none text-background transition-opacity hover:opacity-85;
+  }
+
+  /* 404 page: a large serif "404" on the left, the message and the ways out on the right, centered in the free height. */
+  .lost {
+    @apply grid content-center items-start gap-x-16 gap-y-10 py-16 md:py-24 lg:min-h-[calc(100svh-24rem)] lg:grid-cols-2;
+  }
+  .lost__code {
+    @apply m-0 mt-8 font-serif text-[clamp(7rem,22vw,17rem)] leading-[0.85] tracking-[-0.04em];
+  }
+  .lost__side h1 {
+    @apply text-[clamp(2.5rem,5vw,4rem)] leading-[1.05] tracking-[-0.02em];
+  }
+  .lost__side h1 span {
+    @apply block;
+  }
+  .lost__side > p {
+    @apply mt-7 mb-0 max-w-96 text-[16px]/[1.65] text-muted-foreground;
+  }
+  .lost__actions {
+    @apply mt-10 flex flex-wrap items-center gap-x-8 gap-y-4;
+  }
+  .lost__actions .arrow-link {
+    @apply text-[14px];
+  }
+
+  /* Sections: a numbered label, an optional title and a link on the right; a rule between two sections. */
+  .section + .section {
+    @apply mt-16 border-t pt-10;
+  }
+  .section-head {
+    @apply mb-6 flex items-end justify-between gap-6;
+  }
+  .section-head h2 {
+    @apply mt-4;
+  }
+  .section-head .arrow-link {
+    @apply shrink-0;
+  }
+  .section-head__note {
+    @apply shrink-0 text-[13px] text-muted-foreground tabular-nums;
+  }
+
+  /* Home, first section: a large photo, a smaller one and the latest essay. */
+  .feature {
+    @apply grid gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)];
+  }
+  .feature--single {
+    @apply lg:grid-cols-1;
+  }
+  .feature--single .shot--main img {
+    @apply lg:aspect-[2/1];
+  }
+  .feature + .photo-grid {
+    @apply mt-10;
+  }
+  .feature__side {
+    @apply flex flex-col gap-10 lg:gap-14;
+  }
+  .shot a {
+    @apply block;
+  }
+  .shot .img-frame {
+    @apply overflow-hidden rounded-md;
+  }
+  .shot img {
+    @apply aspect-3/2 object-cover transition-[scale] duration-500 ease-out;
+  }
+  .shot--main img {
+    @apply lg:aspect-5/4;
+  }
+  @media (hover: hover) {
+    .shot a:hover img {
+      @apply scale-[1.015];
+    }
+  }
+  .shot figcaption {
+    @apply mt-3 flex items-baseline justify-between gap-4 text-[15px];
+  }
+  .shot figcaption small {
+    @apply truncate text-end text-[12px] text-muted-foreground;
+  }
+  .teaser h3 {
+    @apply text-[clamp(1.6rem,2.4vw,2.25rem)] leading-[1.15];
+  }
+  .teaser p {
+    @apply mt-4 mb-0 max-w-[36ch] text-[14px] text-muted-foreground;
+  }
+
+  .empty {
+    @apply py-8 text-muted-foreground;
+  }
+
+  /* Image loading (`picture` macro): three dots appear one after the other behind the image, which
+     covers them as soon as it is displayed. Pure CSS (CSS cannot know that an image is loaded: the image itself
+     hides the dots). Only `opacity` and `transform` are animated: the browser handles them without repainting the page. */
+  .img-frame {
+    /* isolate: the dots stay below the image; bg-muted: visible placeholder while loading (size reserved by width/height) */
+    @apply relative isolate block bg-muted;
+  }
+  .img-frame img {
+    /* text-transparent: hides the alternative text while loading (screen readers still read it) */
+    @apply block h-auto w-full text-transparent;
+  }
+  .img-loader {
+    @apply pointer-events-none absolute inset-0 -z-1 flex items-center justify-center gap-1.5;
+  }
+  .img-loader i {
+    @apply size-[7px] animate-[img-dot_1.4s_ease-in-out_infinite] rounded-full bg-muted-foreground opacity-0;
+  }
+  .img-loader i:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .img-loader i:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+  @keyframes img-dot {
+    0%,
+    20% {
+      opacity: 0;
+      transform: translateY(2px) scale(0.6);
+    }
+    40%,
+    70% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-2px) scale(0.6);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* three still dots */
+    .img-loader i {
+      @apply animate-none opacity-60;
+    }
+  }
+
+  /* Photo grids: masonry (proportions kept) or regular grid; two columns on phones. */
+  .photo-grid {
+    @apply mx-0 my-4 list-none p-0;
+  }
+  .photo-grid--masonry {
+    @apply columns-2 gap-x-(--gap) sm:columns-[260px];
+  }
+  .photo-grid--masonry li {
+    @apply mb-(--gap) break-inside-avoid;
+  }
+  .photo-grid--grid {
+    @apply grid grid-cols-2 gap-(--gap) sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))];
+  }
+  .photo-grid--grid img {
+    @apply aspect-3/2 w-full object-cover;
+  }
+  .photo-grid a {
+    @apply block overflow-hidden rounded-md bg-muted;
+  }
+  .photo-grid img {
+    @apply w-full;
+    /* Two durations: no single utility. `scale-*` sets the `scale` property (Tailwind 4), not `transform`. */
+    transition:
+      scale 0.5s ease-out,
+      opacity 0.2s;
+  }
+  @media (hover: hover) {
+    .photo-grid a:hover img {
+      @apply scale-[1.02];
+    }
+  }
+
+  /* Album cards: image, title with an arrow, summary; `cards--large` (album page): two columns, serif titles, numbered. */
+  .cards {
+    @apply mx-0 my-0 grid list-none gap-x-6 gap-y-12 p-0 sm:grid-cols-2 lg:grid-cols-3;
+  }
+  .cards--large {
+    @apply gap-x-14 lg:grid-cols-2;
+  }
+  .card a {
+    @apply block text-inherit no-underline;
+  }
+  /* No background on the image itself: it would hide the loading dots (the background is on the frame). */
+  .card .img-frame {
+    @apply overflow-hidden rounded-md;
+  }
+  .card img {
+    @apply aspect-3/2 w-full object-cover transition-[scale] duration-500 ease-out;
+  }
+  @media (hover: hover) {
+    .card a:hover img {
+      @apply scale-[1.015];
+    }
+  }
+  .card__empty {
+    @apply aspect-3/2 w-full rounded-md bg-muted;
+  }
+  .card__head {
+    @apply mt-4 flex items-start justify-between gap-4;
+  }
+  .card__title {
+    @apply block text-[17px] leading-[1.3];
+  }
+  .cards--large .card__title {
+    @apply font-serif text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.15] tracking-[-0.01em];
+  }
+  .card__head .icon {
+    @apply mt-1 size-4 text-foreground transition-[translate] duration-200 ease-out;
+  }
+  .cards--large .card__head .icon {
+    @apply mt-2 size-5;
+  }
+  @media (hover: hover) {
+    .card a:hover .card__head .icon {
+      @apply translate-x-0.5 -translate-y-0.5;
+    }
+  }
+  .card__foot {
+    @apply mt-2 flex items-baseline justify-between gap-4 text-[13px] text-muted-foreground;
+  }
+  .cards--large .card__foot {
+    @apply mt-3 text-[14px];
+  }
+  .card__meta {
+    @apply shrink-0 text-[11px] tabular-nums;
+  }
+
+  /* Page header (album, lists): back link, label, large title, text on the right; a rule below. */
+  .breadcrumbs {
+    @apply flex flex-wrap items-center gap-x-2 pt-7 text-[14px] text-muted-foreground md:pt-10;
+  }
+  .breadcrumbs a {
+    @apply inline-flex min-h-11 items-center transition-[color] hover:text-foreground md:min-h-0;
+  }
+  .page-head {
+    @apply mb-8 grid items-end gap-x-16 gap-y-6 border-b pt-10 pb-8 md:pt-12 md:pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)];
+  }
+  .breadcrumbs + .page-head {
+    @apply pt-6 md:pt-14;
+  }
+  .page-head h1 {
+    @apply mt-5 text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.05] tracking-[-0.02em];
+  }
+  .page-head__lead {
+    @apply m-0 text-[15px] text-muted-foreground lg:pb-3;
+  }
+  .page-head + .prose {
+    @apply mb-12;
+  }
+
+  /* Photo: bar (back link, position, previous / next), image, title, credit, technical data. */
+  .photo__bar {
+    @apply flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-6 text-[14px] md:py-9;
+  }
+  /* Phones: the position on the left, previous / next on the right, on a line of their own. */
+  .photo__context {
+    @apply flex w-full items-center gap-x-8 sm:w-auto;
+  }
+  .photo__position {
+    @apply text-muted-foreground tabular-nums max-sm:me-auto;
+  }
+  .photo__position b {
+    @apply font-normal text-foreground;
+  }
+  .photo__step {
+    @apply -my-3 inline-flex min-h-11 items-center gap-2 transition-[color] hover:text-muted-foreground;
+  }
+  .photo__inner {
+    @apply mx-auto max-w-[1104px];
+  }
+  .photo__figure {
+    @apply m-0;
+  }
+  /* Phones: the photo goes from edge to edge (the frame padding is px-5 below md). */
+  .photo .photo__figure {
+    @apply max-md:-mx-5;
+  }
+  /* Large image: full width, at most 80vh high, proportions kept (`contain`). The space is reserved from the start
+     of loading (width/height + aspect-ratio), without layout shift; transparent background: no bands around a
+     portrait photo, the loading dots show on the page background. */
+  .photo__figure .img-frame {
+    @apply bg-transparent;
+  }
+  .photo__figure img {
+    @apply h-auto max-h-[80svh] w-full object-contain;
+  }
+  .photo header {
+    @apply mt-8 md:mt-12;
+  }
+  .photo h1 {
+    @apply text-[clamp(2rem,3.6vw,2.75rem)] wrap-break-word;
+  }
+  .photo header time {
+    @apply mt-5 block;
+  }
+  .photo__download {
+    @apply mx-0 mt-5 mb-0;
+  }
+  .photo__download .pill {
+    @apply inline-flex items-center gap-2 px-4 py-1.5;
+  }
+  .photo__download-size {
+    @apply text-muted-foreground;
+  }
+  .photo__credit {
+    @apply mx-0 mt-3 mb-0 flex flex-wrap gap-x-1.5 gap-y-1 text-[12px] text-muted-foreground;
+  }
+  .photo__credit a {
+    @apply text-inherit hover:text-foreground;
+  }
+  .photo .prose {
+    @apply mt-8;
+  }
+  /* Full view (photo.html, assets/photo.js): the photo on black over the whole screen, whatever the color scheme. */
+  .photo__zoom {
+    @apply block cursor-zoom-in;
+  }
+  .lightbox {
+    @apply fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-black p-0 text-white;
+  }
+  .lightbox[open] {
+    @apply animate-[lightbox-in_0.2s_ease-out];
+  }
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .lightbox::backdrop {
+    @apply bg-black;
+  }
+  body:has(.lightbox[open]) {
+    @apply overflow-hidden;
+  }
+  /* `isolate`: the loading dots stay behind the image. Size of the image = the `sizes` slot (fitted to the screen). */
+  .lightbox__stage {
+    @apply relative isolate flex size-full items-center justify-center;
+  }
+  .lightbox__stage img {
+    @apply block h-auto max-h-dvh w-auto max-w-full object-contain select-none;
+  }
+  .lightbox__close,
+  .lightbox__step {
+    @apply absolute grid size-12 place-items-center rounded-full bg-black/35 text-white/85 backdrop-blur-sm transition-[color,background-color];
+    @apply hover:bg-black/60 hover:text-white focus-visible:text-white;
+  }
+  .lightbox__close {
+    @apply end-2 top-2 md:end-4 md:top-4;
+  }
+  .lightbox__close .icon,
+  .lightbox__step .icon {
+    @apply size-6;
+  }
+  /* Arrows only with a mouse; on a touch screen the finger swipes. */
+  .lightbox__step {
+    @apply top-1/2 hidden -translate-y-1/2 pointer-fine:grid;
+  }
+  .lightbox__step--prev {
+    @apply start-2 md:start-4;
+  }
+  .lightbox__step--next {
+    @apply end-2 md:end-4;
+  }
+  /* Over the photo: a dark pill keeps the controls readable on a bright image. */
+  .lightbox__position {
+    @apply absolute bottom-3 left-1/2 m-0 -translate-x-1/2 rounded-full bg-black/35 px-3 py-1 text-[13px] text-white/70 tabular-nums backdrop-blur-sm md:bottom-5;
+  }
+  .lightbox__position b {
+    @apply font-normal text-white;
+  }
+  /* Swiping the photo: the browser keeps vertical scrolling and pinch zoom, the script handles the sideways move. */
+  .photo__figure {
+    @apply touch-pan-y touch-pinch-zoom;
+  }
+
+  /* "Protect images" option (`protect.js` blocks the context menu and dragging): no iOS long-press menu, no selection. */
+  .protect-images picture img {
+    @apply select-none;
+    -webkit-touch-callout: none;
+  }
+  .exif {
+    @apply mt-12 grid gap-x-8 gap-y-8 border-t pt-9 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)];
+  }
+  .exif__camera {
+    @apply m-0 mt-4 font-serif text-[19px] leading-[1.3];
+  }
+  .exif__lens {
+    @apply m-0 mt-2 text-[13px] text-muted-foreground;
+  }
+  .exif dl {
+    @apply m-0 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4;
+  }
+  .exif dd {
+    @apply m-0 mt-4 font-serif text-[24px] leading-none tabular-nums;
+  }
+  .taxonomy {
+    @apply mt-10 flex flex-wrap gap-2;
+  }
+  .pill {
+    @apply rounded-full border border-border px-3 py-1 text-[13px] text-muted-foreground no-underline transition-[color,border-color];
+    @apply hover:border-foreground hover:text-foreground;
+  }
+  .photo-albums {
+    @apply mt-20 border-t pt-10;
+  }
+
+  /* Texts */
+  .text {
+    @apply mx-auto max-w-(--measure) pt-14;
+  }
+  .text header time {
+    @apply mt-5 block;
+  }
+  .text .photo__figure {
+    @apply my-10;
+  }
+  .prose {
+    @apply max-w-(--measure) text-[16px]/[1.7];
+  }
+  .prose a {
+    @apply text-accent underline decoration-1 underline-offset-2 hover:decoration-2;
+  }
+  .prose h2,
+  .prose h3 {
+    @apply mt-[1.6em] mb-[0.5em];
+  }
+  .prose h2 {
+    @apply text-[1.75rem];
+  }
+  .prose ul {
+    @apply list-disc ps-[1.4em];
+  }
+  .prose ol {
+    @apply list-decimal ps-[1.4em];
+  }
+  .prose img {
+    @apply my-[1em] rounded-sm;
+  }
+  .prose blockquote {
+    @apply mx-0 border-s-2 border-foreground ps-[1em] font-serif text-[1.15em] text-muted-foreground;
+  }
+  .prose pre,
+  .prose code {
+    @apply font-mono text-[0.92em];
+  }
+  .prose pre {
+    @apply overflow-x-auto rounded-sm border border-border bg-card p-3;
+  }
+  .prose table {
+    @apply border-collapse;
+  }
+  .prose th,
+  .prose td {
+    @apply border border-border px-2.5 py-1.5;
+  }
+
+  /* Text editor blocks (`kura-*` classes produced by the server, see docs/TEXTS.md). */
+  .prose .kura-align-center {
+    @apply text-center;
+  }
+  .prose .kura-align-right {
+    @apply text-right;
+  }
+  .prose .kura-image {
+    @apply mx-auto my-[1.4em];
+  }
+  .prose .kura-image img {
+    @apply mx-auto my-0;
+  }
+  .prose .kura-image figcaption,
+  .prose .kura-gallery figcaption {
+    @apply mt-[0.4em] text-center text-[0.9rem] text-muted-foreground;
+  }
+  .prose .kura-size-small {
+    @apply w-2/5;
+  }
+  .prose .kura-size-medium {
+    @apply w-[70%];
+  }
+  .prose .kura-size-large {
+    @apply w-full;
+  }
+  .prose .kura-size-full {
+    @apply ml-[50%] w-[min(1100px,calc(100vw-2rem))] max-w-none -translate-x-1/2;
+  }
+  .prose .kura-image.kura-align-left {
+    @apply ml-0;
+  }
+  .prose .kura-image.kura-align-right {
+    @apply mr-0;
+  }
+  .prose .kura-image picture,
+  .prose .kura-gallery picture,
+  .prose .kura-media-text picture {
+    @apply block;
+  }
+  .prose .kura-gallery {
+    @apply mx-0 my-[1.4em] grid gap-2;
+  }
+  .prose .kura-cols-2 {
+    @apply grid-cols-2;
+  }
+  .prose .kura-cols-3 {
+    @apply grid-cols-3;
+  }
+  .prose .kura-cols-4 {
+    @apply grid-cols-4;
+  }
+  .prose .kura-gallery figure {
+    @apply m-0;
+  }
+  .prose .kura-gallery img {
+    @apply m-0 aspect-4/3 h-full w-full object-cover;
+  }
+  .prose .kura-quote {
+    @apply mx-0 my-[1.4em] text-[1.1em];
+  }
+  .prose .kura-quote p {
+    @apply m-0;
+  }
+  .prose .kura-quote footer {
+    @apply mt-[0.5em] text-[0.9rem];
+  }
+  .prose .kura-quote footer::before {
+    @apply content-['—_'];
+  }
+  .prose .kura-separator {
+    @apply mx-0 my-[2em] border-0 border-t border-border;
+  }
+  .prose .kura-button-wrap {
+    @apply mx-0 my-[1.4em];
+  }
+  .prose .kura-button {
+    @apply inline-block rounded-sm border border-accent px-5 py-2 no-underline;
+  }
+  .prose .kura-button--solid {
+    @apply bg-accent text-accent-foreground;
+  }
+  .prose .kura-button--outline {
+    @apply text-accent;
+  }
+  .prose .kura-media-text {
+    @apply mx-0 my-[1.4em] grid grid-cols-2 items-center gap-5;
+  }
+  .prose .kura-media-text figure,
+  .prose .kura-media-text img,
+  .prose .kura-media-text p {
+    @apply m-0;
+  }
+  .prose .kura-media-text.kura-side-right figure {
+    @apply order-2;
+  }
+  @media (max-width: 640px) {
+    .prose .kura-media-text {
+      @apply grid-cols-1;
+    }
+    .prose .kura-media-text.kura-side-right figure {
+      @apply order-none;
+    }
+    .prose .kura-cols-3,
+    .prose .kura-cols-4 {
+      @apply grid-cols-2;
+    }
+    .prose .kura-size-small,
+    .prose .kura-size-medium {
+      @apply w-full;
+    }
+  }
+
+  /* Essay lists: date on the left, title and excerpt on the right, a rule between two essays. */
+  .essays {
+    @apply m-0 list-none p-0;
+  }
+  .essays li {
+    @apply grid gap-x-10 gap-y-2 border-t py-8 md:grid-cols-[180px_minmax(0,1fr)];
+  }
+  .essays li:last-child {
+    @apply border-b;
+  }
+  .essays time {
+    @apply pt-2 text-[13px];
+  }
+  .essays h3 {
+    @apply text-[clamp(1.4rem,2.2vw,1.75rem)] leading-[1.2];
+  }
+  .essays h3 a {
+    @apply transition-[color] hover:text-muted-foreground;
+  }
+  .essays p {
+    @apply mx-0 mt-2 mb-0 max-w-(--measure) text-[14px] text-muted-foreground;
+  }
+  .essays li > :not(time) {
+    @apply md:col-start-2;
+  }
+
+  /* Pagination */
+  .pagination {
+    @apply mx-0 mt-14 mb-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[14px];
+  }
+  .pagination > a {
+    @apply inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-[color] hover:text-foreground;
+  }
+  .pagination ol {
+    @apply m-0 flex list-none gap-1 p-0;
+  }
+  .pagination li a,
+  .pagination li span {
+    @apply inline-grid size-11 place-items-center rounded-full text-center tabular-nums no-underline sm:size-9;
+  }
+  .pagination li a {
+    @apply text-muted-foreground transition-[color,background-color] hover:bg-muted hover:text-foreground;
+  }
+  .pagination [aria-current] {
+    @apply bg-foreground text-background;
+  }
+}
+
+/* Plain CSS (not `@utility`, which is only emitted when a template uses it): always in the stylesheet, for child themes. */
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    @apply scroll-auto! duration-[0.01ms]!;
+  }
+}

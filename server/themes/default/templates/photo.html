@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}photo{% endblock %}
+{#- Full view (lightbox) and swipe / arrow keys through the album: assets/photo.js. -#}
+{% block head %}<script src="{{ asset('photo.js') }}" defer></script>{% endblock %}
+{% block content %}
+<article class="photo">
+  {#- Bar above the image: back to the album (seen in an album: position and previous / next) or to all the photos. -#}
+  <div class="photo__bar">
+    {% if context %}
+    <a class="back-link" href="{{ context.album.url }}">{{ ui.icon("arrow-left") }}{{ context.album.title }}</a>
+    <nav class="photo__context" aria-label="{{ t('in-the-album') }}">
+      <span class="photo__position"><b>{{ ui.pad(context.position) }}</b> / {{ ui.pad(context.count) }}</span>
+      {% if context.prev_url %}<a class="photo__step" rel="prev" href="{{ context.prev_url }}">{{ ui.icon("arrow-left") }}{{ t('photo-previous') }}</a>{% endif %}
+      {% if context.next_url %}<a class="photo__step" rel="next" href="{{ context.next_url }}">{{ t('photo-next') }}{{ ui.icon("arrow-right") }}</a>{% endif %}
+    </nav>
+    {% else %}
+    <a class="back-link" href="{{ url_for('photos') }}">{{ ui.icon("arrow-left") }}{{ t('back-to-photos') }}</a>
+    {% endif %}
+  </div>
+
+  <div class="photo__inner">
+    <figure class="photo__figure">
+      {#- Without JavaScript the link opens the largest size; with it, the full view below. -#}
+      <a class="photo__zoom" href="{{ image_url(photo, 'huge') }}" aria-label="{{ t('view-full') }}">
+        {{- ui.picture(photo, sizes="(min-width: 1200px) 1100px, 100vw", eager=true) -}}
+      </a>
+    </figure>
+
+    <header>
+      <h1>{{ photo.title or t('photo') }}</h1>
+      {% if photo.captured_at %}<time datetime="{{ photo.captured_at }}">{{ photo.captured_at|format_date }}</time>{% endif %}
+      <p class="photo__credit">
+        <span>© {{ photo.copyright_year }} {% if site.author.email %}<a href="mailto:{{ site.author.email }}">{{ site.author.name }}</a>{% else %}{{ site.author.name }}{% endif %}</span>
+        <span aria-hidden="true">·</span>
+        {% if photo.creative_commons %}<a rel="license" href="{{ photo.creative_commons.url }}">{{ photo.creative_commons.name }}</a>{% else %}<span>{{ t('all-rights-reserved') }}</span>{% endif %}
+      </p>
+    </header>
+
+    {% if photo.download %}
+    <p class="photo__download">
+      <a class="pill" href="{{ photo.download.url }}" download rel="nofollow">
+        {{- ui.icon("download") }}
+        {%- if photo.download.original %}{{ t('download-original') }}{% else %}{{ t('download') }}{% endif -%}
+        {%- if photo.download.width %} <span class="photo__download-size">{{ t('download-size', width=photo.download.width, height=photo.download.height) }}</span>{% endif -%}
+      </a>
+    </p>
+    {% endif %}
+
+    {% if photo.caption %}<div class="prose">{{ photo.caption|markdown }}</div>{% endif %}
+
+    {% if exif and (exif.camera.model or exif.camera.focal_length or exif.camera.f_number or exif.camera.iso) %}
+    <section class="exif" aria-label="{{ t('technical-data') }}">
+      <div>
+        <h2 class="eyebrow">{{ t('technical-data') }}</h2>
+        {% if exif.camera.model %}<p class="exif__camera"><span class="sr-only">{{ t('exif-camera') }}: </span>{{ exif.camera.model }}</p>{% endif %}
+        {% if exif.camera.lens_model %}<p class="exif__lens"><span class="sr-only">{{ t('exif-lens') }}: </span>{{ exif.camera.lens_model }}</p>{% endif %}
+      </div>
+      <dl>
+        {% if exif.camera.focal_length %}<div><dt class="eyebrow">{{ t('exif-focal-length') }}</dt><dd>{{ exif.camera.focal_length|round|int }} mm</dd></div>{% endif %}
+        {% if exif.camera.f_number %}<div><dt class="eyebrow">{{ t('exif-aperture') }}</dt><dd>f/{{ exif.camera.f_number }}</dd></div>{% endif %}
+        {% if exif.camera.exposure_time %}<div><dt class="eyebrow">{{ t('exif-exposure') }}</dt><dd>{{ exif.camera.exposure_time }}</dd></div>{% endif %}
+        {% if exif.camera.iso %}<div><dt class="eyebrow">{{ t('exif-iso') }}</dt><dd>{{ exif.camera.iso }}</dd></div>{% endif %}
+      </dl>
+    </section>
+    {% endif %}
+
+    {{ ui.taxonomy(categories, tags) }}
+  </div>
+
+  {#- Full view: the photo as large as the screen allows (`sizes` = the width it is shown at, so the browser picks the right
+      file); loaded only when opened (`loading="lazy"` in a closed dialog). In an album: previous / next, kept in full view. -#}
+  {%- set full_sizes = "min(100vw, " ~ (100 * photo.width / photo.height)|round(2) ~ "vh)" if photo.width and photo.height else "100vw" %}
+  <dialog class="lightbox" aria-label="{{ photo.title or t('photo') }}">
+    <div class="lightbox__stage">
+      <span class="img-loader" aria-hidden="true"><i></i><i></i><i></i></span>
+      <picture>
+        <source type="image/webp" srcset="{{ srcset(photo, format='webp') }}" sizes="{{ full_sizes }}">
+        <img src="{{ image_url(photo, 'huge') }}" srcset="{{ srcset(photo) }}" sizes="{{ full_sizes }}" alt="{{ photo.alt }}" loading="lazy" decoding="async">
+      </picture>
+    </div>
+    {% if context %}
+    <p class="lightbox__position"><b>{{ ui.pad(context.position) }}</b> / {{ ui.pad(context.count) }}</p>
+    {% if context.prev_url %}<a class="lightbox__step lightbox__step--prev" href="{{ context.prev_url }}#full" aria-label="{{ t('photo-previous') }}">{{ ui.icon("arrow-left") }}</a>{% endif %}
+    {% if context.next_url %}<a class="lightbox__step lightbox__step--next" href="{{ context.next_url }}#full" aria-label="{{ t('photo-next') }}">{{ ui.icon("arrow-right") }}</a>{% endif %}
+    {% endif %}
+    <button class="lightbox__close" type="button" autofocus aria-label="{{ t('close') }}">{{ ui.icon("close") }}</button>
+  </dialog>
+</article>
+
+{% if albums and not context %}
+<section class="photo-albums">
+  {{ ui.section_head(none, t('in-albums')) }}
+  {{ ui.album_cards(albums) }}
+</section>
+{% endif %}
+{% endblock %}

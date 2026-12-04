@@ -1,0 +1,16 @@
+# LF line endings everywhere (Windows included); see also .editorconfig.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.gz binary
+
+/.yarn/**            linguist-vendored
+/.yarn/releases/*    binary
+/.yarn/plugins/**/*  binary
+/.pnp.*              binary linguist-generated
+
+# Generated files (do not edit by hand).
+/docs/openapi.json                        linguist-generated
+/backoffice/src/api/schema.d.ts           linguist-generated
+/server/themes/*/assets/style.css         linguist-generated

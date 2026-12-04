@@ -1,0 +1,14 @@
+{
+  "fields": [
+    { "key": "header_brand", "type": "select", "label": "Header and footer: site title, logo, or both (the logo is uploaded in Site → Site publication)", "options": ["title", "logo", "logo_title"], "default": "logo" },
+    { "key": "layout", "type": "select", "label": "Grid layout", "options": ["masonry", "grid"], "default": "masonry" },
+    { "key": "photos_per_page", "type": "number", "label": "Photos per page", "default": 24, "min": 6, "max": 100 },
+    { "key": "home_photos", "type": "number", "label": "Photos on the home page", "default": 12, "min": 1, "max": 60 },
+    { "key": "essays_per_page", "type": "number", "label": "Essays per page", "default": 10, "min": 1, "max": 50 },
+    { "key": "hero_eyebrow", "type": "text", "translatable": true, "label": "Home: small label above the title (empty: \"A photographic journal\", translated)", "default": "" },
+    { "key": "hero_title", "type": "text", "translatable": true, "label": "Home: title (empty: the site title; | starts a new line)", "default": "" },
+    { "key": "tagline", "type": "text", "translatable": true, "label": "Footer: tagline under the site title", "default": "" },
+    { "key": "show_exif", "type": "boolean", "label": "Show EXIF data", "default": true },
+    { "key": "protect_images", "type": "boolean", "label": "Protect images (no right-click saving nor dragging)", "default": true }
+  ]
+}

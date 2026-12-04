@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}album{% endblock %}
+{% block content %}
+{#- Way back: the list of albums, then the parent albums (the closest last). -#}
+<nav class="breadcrumbs" aria-label="{{ t('breadcrumb') }}">
+  {% if breadcrumbs %}
+  <a href="{{ url_for('albums') }}">{{ t('albums') }}</a>
+  {% for b in breadcrumbs %}<span aria-hidden="true">/</span><a href="{{ b.url }}">{{ b.title }}</a>{% endfor %}
+  {% else %}
+  <a class="back-link" href="{{ url_for('albums') }}">{{ ui.icon("arrow-left") }}{{ t('back-to-albums') }}</a>
+  {% endif %}
+</nav>
+{{ ui.page_head(album.title, eyebrow=t('set-eyebrow') if is_set else t('album-eyebrow'), lead=album.summary) }}
+{% if album.description %}<div class="prose">{{ album.description|markdown }}</div>{% endif %}
+
+{% if children %}
+<section class="section">
+  {{ ui.section_head(none, t('albums') if is_set else t('sub-albums'), note=t('collection-count', count=children|length, number=ui.pad(children|length)|string)) }}
+  {{ ui.album_cards(children, large=true) }}
+</section>
+{% endif %}
+
+{% if photos %}
+<section class="section">
+  {{ ui.section_head(none, t('photos'), note=t('photo-count', count=pagination.total)) }}
+  {{ ui.grid(photos, layout=theme.settings.layout, album=album.slug) }}
+  {{ ui.pagination(pagination) }}
+</section>
+{% elif not children %}
+<p class="empty">{{ t('album-empty') }}</p>
+{% endif %}
+{% endblock %}

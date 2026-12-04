@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "partials/ui.html" as ui %}
+{% block body_class %}featured{% endblock %}
+{% block content %}
+{{ ui.page_head(t('featured'), eyebrow=t('featured-eyebrow')) }}
+{% if albums %}
+<section class="section">
+  {{ ui.section_head(none, t('albums'), note=t('collection-count', count=albums|length, number=ui.pad(albums|length)|string)) }}
+  {{ ui.album_cards(albums) }}
+</section>
+{% endif %}
+{% if photos %}
+<section class="section">
+  {{ ui.section_head(none, t('photos'), note=t('photo-count', count=pagination.total)) }}
+  {{ ui.grid(photos, layout=theme.settings.layout) }}
+  {{ ui.pagination(pagination) }}
+</section>
+{% endif %}
+{% endblock %}

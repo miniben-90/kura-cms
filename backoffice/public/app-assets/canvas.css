@@ -1,0 +1,34 @@
+/* Editing markers added to the theme page. None of this exists on the published site. */
+:root { --kura-accent: #2563eb; }
+
+[data-block] { cursor: pointer; outline: 2px solid transparent; outline-offset: 6px; border-radius: 2px; transition: outline-color .12s; }
+[data-block]:hover { outline-color: rgba(37, 99, 235, .3); }
+[data-block].kura-selected { outline-color: var(--kura-accent); }
+[data-block].kura-dragging { opacity: .4; }
+[data-field] { outline: none; cursor: text; }
+[data-field]:focus { caret-color: var(--kura-accent); }
+
+[data-placeholder]:empty::before { content: attr(data-placeholder); opacity: .4; pointer-events: none; }
+.kura-empty { border: 2px dashed rgba(127, 127, 127, .4); border-radius: 6px; padding: 1.5rem; text-align: center; }
+.kura-placeholder { margin: 0; opacity: .55; font-size: .9em; }
+.kura-empty-doc { padding: 3rem 1rem; text-align: center; opacity: .5; border: 2px dashed rgba(127, 127, 127, .35); border-radius: 8px; }
+
+.kura-toolbar { position: absolute; z-index: 2147483000; display: none; gap: 2px; padding: 3px; background: #111827; color: #fff;
+  border-radius: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); font: 14px/1 system-ui, sans-serif; user-select: none; }
+.kura-toolbar.kura-on { display: flex; }
+.kura-toolbar button, .kura-toolbar .kura-handle { min-width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.kura-toolbar .kura-handle { cursor: grab; }
+.kura-toolbar button:hover, .kura-toolbar .kura-handle:hover { background: rgba(255, 255, 255, .16); }
+.kura-toolbar .kura-danger:hover { background: #dc2626; }
+/* Touch screens (a tablet): buttons large enough for a finger. */
+@media (pointer: coarse) {
+  .kura-toolbar { gap: 4px; padding: 4px; }
+  .kura-toolbar button, .kura-toolbar .kura-handle { min-width: 40px; height: 40px; font-size: 17px; }
+}
+/* Limited editing (a phone): blocks are not selectable as such, only their text. */
+.kura-limited [data-block] { cursor: auto; }
+.kura-limited [data-block]:hover, .kura-limited [data-block].kura-selected { outline-color: transparent; }
+
+.kura-dropline { position: absolute; z-index: 2147483000; display: none; height: 4px; border-radius: 2px; background: var(--kura-accent); pointer-events: none; }
+.kura-dropline.kura-on { display: block; }

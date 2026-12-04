@@ -1,0 +1,39 @@
+{#- Everything a page needs in <head> except the theme's own additions: title, SEO and social metadata (canonical,
+    hreflang alternates, Open Graph, JSON-LD), feed link, stylesheet, accent color and image protection.
+    Included (not imported) by base.html, so it sees the page variables (`seo`, `site`, `theme`, `locale`).
+    A theme with its own base.html keeps all of this with a single line: {% include "partials/head.html" %} -#}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ (seo.title ~ " — " ~ site.title) if seo.title else site.title }}</title>
+{% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+{% if site.keywords %}<meta name="keywords" content="{{ site.keywords }}">{% endif %}
+{% if seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+{% if seo.robots %}<meta name="robots" content="{{ seo.robots }}">{% endif %}
+{% if seo.prev %}<link rel="prev" href="{{ seo.prev }}">{% endif %}
+{% if seo.next %}<link rel="next" href="{{ seo.next }}">{% endif %}
+{%- if seo.alternates and seo.alternates|length > 1 %}
+{% for alt in seo.alternates %}<link rel="alternate" hreflang="{{ alt.locale }}" href="{{ alt.url }}">
+{% if alt.locale == site.language %}<link rel="alternate" hreflang="x-default" href="{{ alt.url }}">
+{% endif %}{% endfor %}
+{%- endif %}
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:type" content="{{ seo.og_type }}">
+{% if seo.og_locale %}<meta property="og:locale" content="{{ seo.og_locale }}">{% endif %}
+{% for l in seo.og_locale_alternates %}<meta property="og:locale:alternate" content="{{ l }}">
+{% endfor %}
+<meta property="og:title" content="{{ seo.title or site.title }}">
+{% if seo.description %}<meta property="og:description" content="{{ seo.description }}">{% endif %}
+{% if seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}
+{% if seo.og_image %}
+<meta property="og:image" content="{{ seo.og_image }}">
+{% if seo.og_image_width %}<meta property="og:image:width" content="{{ seo.og_image_width }}">{% endif %}
+{% if seo.og_image_height %}<meta property="og:image:height" content="{{ seo.og_image_height }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ url_for('feed') }}">
+<link rel="stylesheet" href="{{ asset('style.css') }}">
+{#- Opt-in accent color: the default theme sets `--accent` in its CSS; a theme whose settings.schema.json declares an
+    `accent_color` field (type "color") overrides it here. A single line: an HTML formatter that splits it breaks MiniJinja. -#}
+{% if theme.settings.accent_color %}<style>:root { --accent: {{ theme.settings.accent_color }}; }</style>{% endif %}
+{% if seo.json_ld %}<script type="application/ld+json">{{ seo.json_ld|safe }}</script>{% endif %}
+{% if theme.settings.protect_images %}<script src="{{ asset('protect.js') }}" defer></script>{% endif %}

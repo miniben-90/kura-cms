@@ -1,0 +1,22 @@
+{#- Server-rendered administration pages: no script, no style attribute (CSP default-src 'none').
+    Common variables: title, css, locale, languages ([{code, name, url, current}], may be empty). -#}
+<!doctype html>
+<html lang="{{ locale }}" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ title }} — {{ t('title-suffix') }}</title>
+  <link rel="stylesheet" href="{{ css }}">
+</head>
+<body class="grid min-h-full place-items-center p-6 text-sm">
+  <main class="card w-full max-w-sm rounded-lg border border-border bg-panel p-7 shadow-lg">
+    {% block content %}{% endblock %}
+  </main>
+  {%- if languages %}
+  <nav class="mt-4 flex justify-center gap-3 text-xs text-muted-foreground" aria-label="{{ t('languages') }}">
+    {% for l in languages %}<a class="{{ 'font-semibold text-foreground' if l.current else 'underline' }}" href="{{ l.url }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}>{{ l.name }}</a>{% endfor %}
+  </nav>
+  {%- endif %}
+</body>
+</html>
