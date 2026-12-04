@@ -3,6 +3,16 @@
 Dated log of the work, **newest first**: what was done, why, and how it was checked. The current status and the decisions
 are in `docs/ROADMAP.md`; add a section here at the end of each piece of work.
 
+## API types from a YAML contract, `openapi-typesafe` (04/12/2026)
+- The user replaced `openapi-typescript` by `openapi-typesafe` (`gen:api` reads `docs/openapi.yaml`), with TypeScript 6 and
+  `@testing-library/dom`. `docs/openapi.yaml` is now versioned next to `docs/openapi.json` (still served at `/api/openapi.json`
+  and linked from Settings → System): the `committed_openapi_file_is_up_to_date` test writes both with `UPDATE_OPENAPI=1` (bytes:
+  UTF-8 and LF on every platform) and checks both (the YAML as text, CRLF ignored), so CI's `server` job fails on a stale YAML
+  (checked by editing it) and the `backoffice` job still regenerates the types from it and diffs them.
+- `openapi-typesafe` is MIT, a month old, one maintainer, release candidate (1.0.0-rc.16): a development tool only, but it runs in CI.
+- Checked: the committed YAML equals the server's output; the types regenerate identical but for the header; fmt, clippy, lint,
+  format, Vitest 236, typecheck and build with TypeScript 6.
+
 ## GitHub Actions updated to their latest versions (04/12/2026)
 - Every action pinned to the commit of its latest release (resolved with `git ls-remote --tags`): `actions/checkout` v4.4.0 →
   v7.0.1, `actions/setup-node` v4.4.0 → v7.2.0, `actions/setup-python` v5.6.0 → v7.1.0, `docker/build-push-action` v6.19.2 →

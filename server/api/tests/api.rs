@@ -1,7 +1,5 @@
 //! Phase 4 tests: API resources, visibility, write permissions, OpenAPI.
 
-use std::io::Write;
-
 use api::{config::Config, routes, seed, state::AppState};
 use axum::{
   Router,
@@ -1085,32 +1083,32 @@ async fn openapi_documents_every_resource() {
   }
 }
 
-/// The contract versioned in `docs/openapi.json` must reflect the code.
-/// To regenerate it: `UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi`.
+/// The contract versioned in `docs/openapi.json` and `docs/openapi.yaml` (read by `yarn gen:api`) must reflect the code.
+/// To regenerate both: `UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi`.
 #[test]
 fn committed_openapi_file_is_up_to_date() {
-  // Regeneration: `UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi`.
+  let docs = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs");
+  let spec = routes::openapi();
+  let json = spec.to_pretty_json().unwrap();
+  let yaml = spec.to_yaml().unwrap();
   if std::env::var_os("UPDATE_OPENAPI").is_some() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/openapi.json");
-    let json = routes::openapi().to_pretty_json().unwrap();
-    let mut file = std::fs::OpenOptions::new()
-      .write(true)
-      .truncate(true)
-      .create(true)
-      .open(path)
-      .unwrap();
-    file.write_all(json.as_bytes()).unwrap();
+    // Written as bytes: UTF-8 with LF line endings whatever the platform.
+    std::fs::write(format!("{docs}/openapi.json"), json.as_bytes()).unwrap();
+    std::fs::write(format!("{docs}/openapi.yaml"), yaml.as_bytes()).unwrap();
     return;
   }
-  let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/openapi.json");
-  let committed = std::fs::read_to_string(path).expect(
-    "docs/openapi.json missing: cd server && cargo run -p openapi -- --output ../docs/openapi.json",
-  );
+  let stale = "UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi";
+  let committed = std::fs::read_to_string(format!("{docs}/openapi.json"))
+    .unwrap_or_else(|_| panic!("docs/openapi.json missing: {stale}"));
   let committed: Value = serde_json::from_str(&committed).unwrap();
-  let current: Value = serde_json::from_str(&routes::openapi().to_json().unwrap()).unwrap();
-  assert_eq!(
-    committed, current,
-    "docs/openapi.json is stale: UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi"
+  let current: Value = serde_json::from_str(&json).unwrap();
+  assert_eq!(committed, current, "docs/openapi.json is stale: {stale}");
+  // The YAML is compared as text (a Windows checkout may have turned LF into CRLF).
+  let committed = std::fs::read_to_string(format!("{docs}/openapi.yaml"))
+    .unwrap_or_else(|_| panic!("docs/openapi.yaml missing: {stale}"));
+  assert!(
+    committed.replace("\r\n", "\n") == yaml,
+    "docs/openapi.yaml is stale: {stale}"
   );
 }
 

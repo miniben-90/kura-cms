@@ -36,7 +36,7 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # Tests use in-memory SQLite here (fast); the next job runs them again on PostgreSQL.
-      # They also check that docs/openapi.json is up to date (regenerate: UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi).
+      # They also check that docs/openapi.json and docs/openapi.yaml (read by `yarn gen:api`) are up to date (regenerate: UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi).
       - run: cargo test --workspace --locked
 
   # Same suite on the production database: every test gets its own database (api/tests/db.rs).

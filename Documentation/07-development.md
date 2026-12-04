@@ -80,7 +80,7 @@ The pre-commit hook (husky + lint-staged) fixes ESLint and Prettier issues and r
 
 ```sh
 cd server
-UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi   # rewrites docs/openapi.json
+UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi   # rewrites docs/openapi.json and .yaml
 cd ../backoffice
 yarn gen:api                                                             # rewrites src/api/schema.d.ts
 ```

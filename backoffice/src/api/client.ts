@@ -60,7 +60,7 @@ export const json = (method: string, body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-// Types generated from the server's OpenAPI contract (`yarn gen:api`, source: ../docs/openapi.json).
+// Types generated from the server's OpenAPI contract (`yarn gen:api`, openapi-typesafe, source: ../docs/openapi.yaml).
 import type { components } from "./schema";
 
 export type Schemas = components["schemas"];

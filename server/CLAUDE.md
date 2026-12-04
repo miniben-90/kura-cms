@@ -7,7 +7,8 @@ Complements the root `CLAUDE.md` (working method, commands, cross-cutting rules)
   `set-password --email E [--password P]` (`-e`/`-p`; e-mail as an **option**, no longer positional).
   Any new command: a `Commands` variant + its handling in `lib.rs::start`, and the doc updated (`cargo run -- <cmd> --help`).
 - **OpenAPI contract**: `openapi` crate (`cargo run -p openapi -- [--format json|yaml] [--output PATH]`, standard output by default).
-  It is no longer a server subcommand. Paths are relative to the folder `cargo` is run from (from `server/`: `../docs/openapi.json`).
+  It is no longer a server subcommand. Paths are relative to the folder `cargo` is run from (from `server/`: `../docs/openapi.json`). The versioned contract is in two
+  formats, `docs/openapi.json` and `docs/openapi.yaml` (the input of `yarn gen:api`), both written and checked by the test below.
 
 ## Server conventions
 - Handlers: `AppResult<T>` (see `api/src/error.rs`); never `unwrap` outside tests. Error details go to the logs, not to responses.
@@ -57,7 +58,7 @@ Complements the root `CLAUDE.md` (working method, commands, cross-cutting rules)
 - **Slugs**: generated from the title (`slug::resolve`, `-2`, `-3`… suffix), 409 if an explicit slug is already taken.
 - **After any route or DTO change**: regenerate the contract and the types.
   ```sh
-  cd server && UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi   # rewrites ../docs/openapi.json
+  cd server && UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi   # rewrites ../docs/openapi.json and .yaml
   cd ../backoffice && yarn gen:api           # writes src/api/schema.d.ts
   ```
   The `committed_openapi_file_is_up_to_date` test fails if `docs/openapi.json` is stale (or not UTF-8).

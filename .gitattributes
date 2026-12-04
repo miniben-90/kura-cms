@@ -12,5 +12,6 @@
 
 # Generated files (do not edit by hand).
 /docs/openapi.json                        linguist-generated
+/docs/openapi.yaml                        linguist-generated
 /backoffice/src/api/schema.d.ts           linguist-generated
 /server/themes/*/assets/style.css         linguist-generated

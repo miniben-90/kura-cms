@@ -57,7 +57,7 @@ Tooling:
 
 ## Conventions
 - Every network call goes through `src/api/client.ts`. API types: generated from the OpenAPI (`yarn gen:api` after any change to
-  `docs/openapi.json`; regenerating the contract: `server/CLAUDE.md`, "API").
+  `docs/openapi.yaml`; regenerating the contract: `server/CLAUDE.md`, "API").
 - A 401 sends back to the login page, except `invalid_credentials` (wrong password typed in a form: `isSessionLost`).
 - **Lint and format block CI**: `yarn lint` (ESLint 10, typed rules, `eslint-plugin-solid`, project rules: see `docs/BACKOFFICE.md`,
   "Code structure and quality") and `yarn format:check` (Prettier, 140 columns). A feature never imports another feature: shared code goes

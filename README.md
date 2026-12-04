@@ -32,8 +32,8 @@ Images: `POST /api/photos` (multipart), then `/media/{id}/medium.jpg` (also `.we
 
 URLs and SEO: `docs/URLS.md`; administration login: `docs/ADMIN.md`; backoffice (SolidJS): `docs/BACKOFFICE.md`; settings: `docs/SETTINGS.md`; themes: `docs/THEMES.md` (public site on `http://localhost:8080/`).
 
-API contract: `GET /api/openapi.json` (versioned copy: `docs/openapi.json`, regenerated from `server/` with
-`cargo run -p openapi -- --output ../docs/openapi.json`; TypeScript types: `backoffice/src/api/schema.d.ts`, with `yarn gen:api`).
+API contract: `GET /api/openapi.json` (versioned copies: `docs/openapi.json` and `docs/openapi.yaml`, regenerated from `server/` with
+`UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi`; TypeScript types: `backoffice/src/api/schema.d.ts`, with `yarn gen:api`).
 
 Checks: `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace` (in `server/`), `yarn test && yarn build` (in `backoffice/`) and `yarn css:build` without a diff (at the root).
 

@@ -9,7 +9,7 @@ rendered server-side, without JavaScript (`docs/ADMIN.md`). Code: `backoffice/`.
 with shadcn-style components (`src/components/ui`) · icons: `@lucide/solid` (the Solid 2 build of Lucide; `lucide-solid` stays on Solid 1) ·
 logo of the top bar: `src/components/ui/logo.tsx` (an SVG component, `fill="currentColor"`, no `style` attribute: CSP) ·
 TanStack Solid Query 6 (data, **release candidate**) · Vite 8 + `@solidjs/vite-plugin` 3 · Vitest 5 + `@solidjs/testing-library` 1 (jsdom).
-API types generated from `docs/openapi.json` (`yarn gen:api`); **the contract is versioned and tested on the server side**.
+API types generated from `docs/openapi.yaml` (`yarn gen:api`, `openapi-typesafe`); **the contract is versioned and tested on the server side**.
 `vite.config.ts` sets `root` and the `@` alias to the **real path** of the project (`fs.realpathSync.native`): on Windows a terminal can
 report `f:\…` while modules resolve to `F:\…`, the same file then gets two module ids, is bundled twice, and Solid contexts (the router's)
 stop matching. `SOLID_DEV=1 yarn build` builds with Solid's development runtime (readable diagnostics, used for the E2E).

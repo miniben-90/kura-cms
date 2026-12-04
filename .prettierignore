@@ -3,4 +3,5 @@ server/themes/**/templates/
 # Generated files.
 server/themes/**/assets/style.css
 docs/openapi.json
+docs/openapi.yaml
 backoffice/src/api/schema.d.ts

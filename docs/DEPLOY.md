@@ -6,7 +6,7 @@ nothing is published unless it passes.
 
 | Job | Content |
 |---|---|
-| `server` | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test --workspace --locked`. Tests use **in-memory SQLite**. They also check that `docs/openapi.json` is up to date. |
+| `server` | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test --workspace --locked`. Tests use **in-memory SQLite**. They also check that `docs/openapi.json` and `docs/openapi.yaml` are up to date. |
 | `server-postgres` | the same `cargo test --workspace` on a **PostgreSQL 18** service (`TEST_DATABASE_URL`): every test gets its own `kura_test_*` database (`api/tests/db.rs`). |
 | `msrv` | `cargo +<rust-version> check --workspace --all-targets --locked`, with the `rust-version` read from `server/Cargo.toml`: the declared minimum really builds. |
 | `backoffice` | `yarn install --immutable` (yarn 4 through corepack, root workspace), regeneration of `schema.d.ts` + `git diff --exit-code` (API types up to date), `yarn css:build` + `git diff --exit-code -- server/themes` (CSS of the bundled themes up to date), Vitest tests, build. |
@@ -20,7 +20,7 @@ If the API changes: `UPDATE_OPENAPI=1 cargo test -p api --test integration commi
 If a dependency changes, commit `yarn.lock` (otherwise `--immutable` fails). If a template or a `themes/*/theme.css` changes: `yarn css:build` and commit
 `server/themes/*/assets/style.css`.
 
-`docs/openapi.json` must stay **UTF-8**: under PowerShell, do not write it with `>` (UTF-16); use `UPDATE_OPENAPI=1 cargo test …` or
+`docs/openapi.json` and `docs/openapi.yaml` must stay **UTF-8**: under PowerShell, do not write it with `>` (UTF-16); use `UPDATE_OPENAPI=1 cargo test …` or
 `cargo run -p openapi -- --output ../docs/openapi.json` (from `server/`; development crate, see `server/openapi/README.md`).
 The image only contains `kura-cms-server` (`cargo build -p kura-cms-server`): the contract generator is not in it.
 

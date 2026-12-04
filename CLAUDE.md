@@ -46,7 +46,7 @@ cd backoffice && yarn lint && yarn format:check && yarn test && yarn build   # E
   `yarn css:build` (at the root; `yarn css:watch` in dev). After any change to a template or a `theme.css`: `yarn css:build` (CI checks the diff).
   Never run Prettier on MiniJinja templates (`.prettierignore`).
 - **Rust format**: `server/rustfmt.toml` (**2-space** indentation, edition 2024). Do not reformat by hand with 4 spaces.
-- **API contract**: after any route or DTO change, regenerate `docs/openapi.json` then the TypeScript types (commands in `server/CLAUDE.md`, "API").
+- **API contract**: after any route or DTO change, regenerate `docs/openapi.json` and `docs/openapi.yaml` then the TypeScript types (commands in `server/CLAUDE.md`, "API").
 - `.env` is **optional** (`dotenvy`, loaded if present): in production (Docker), everything goes through environment variables.
 - Dev: `cargo run` (:8080) then `yarn dev` (:5173/admin/), log in first on :8080.
 
