@@ -223,4 +223,4 @@ With Docker, limit the size of the logs (in `/etc/docker/daemon.json`, then rest
 | Permission denied on `/data` (Docker, host folder) | The folder does not belong to uid 10001 | `sudo chown -R 10001:10001 <folder>` |
 | `/admin` shows a bare console instead of the interface | `ADMIN_DIR` does not contain the built interface | Source install: build `backoffice` and copy `dist` ([Install from source](03-install-from-source.md#4-install-the-files)) |
 | The text editor stays blank, or the browser console shows CSP errors | The proxy adds its own `Content-Security-Policy` or `X-Frame-Options` | Remove those headers from the proxy configuration |
-| `exec format error` when the container starts | arm64 image on an amd64 server | [Build the image yourself](02-install-docker.md#building-the-image-yourself-amd64-servers) |
+| `exec format error` when the container starts | Image built for another architecture (a local build copied to another machine, or a platform forced with `--platform`) | Pull the published image (amd64 and arm64), or [build the image yourself](02-install-docker.md#building-the-image-yourself) on the server |

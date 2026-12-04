@@ -88,7 +88,7 @@ yarn gen:api                                                             # rewri
 ## Testing the production setup locally
 
 Build and run the production image as described in [Install with Docker, "Local trial"](02-install-docker.md#local-trial-without-https)
-and [Building the image yourself](02-install-docker.md#building-the-image-yourself-amd64-servers).
+and [Building the image yourself](02-install-docker.md#building-the-image-yourself).
 
 ## Where to read next
 

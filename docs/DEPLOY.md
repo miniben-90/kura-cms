@@ -11,7 +11,7 @@ nothing is published unless it passes.
 | `msrv` | `cargo +<rust-version> check --workspace --all-targets --locked`, with the `rust-version` read from `server/Cargo.toml`: the declared minimum really builds. |
 | `backoffice` | `yarn install --immutable` (yarn 4 through corepack, root workspace), regeneration of `schema.d.ts` + `git diff --exit-code` (API types up to date), `yarn css:build` + `git diff --exit-code -- server/themes` (CSS of the bundled themes up to date), Vitest tests, build. |
 | `e2e` | the administration in a real browser: administration built with `SOLID_DEV=1`, debug server, then `backoffice/e2e/run.py` runs the 12 scenarios, each against a throwaway server of its own (SQLite, seeded copy of its data set), with Playwright's Chromium and the runner's Firefox (Python packages pinned in `backoffice/e2e/requirements.txt`). Fails on any failed check; prints the output and server log of the failed scenarios. |
-| `docker` | pull requests only, after the other jobs: builds the **linux/arm64** image on a native arm64 runner, without publishing it (validates the `Dockerfile`, including the generation of the third-party licenses). |
+| `docker` | pull requests only, after the other jobs: builds the **linux/amd64** and **linux/arm64** images, each on a native runner (matrix), without publishing them (validates the `Dockerfile`, including the generation of the third-party licenses). |
 
 Before pushing: `cd server && cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace`, then `cd backoffice && yarn test && yarn build`.
 If the API changes: `UPDATE_OPENAPI=1 cargo test -p api --test integration committed_openapi` then `yarn gen:api`.
@@ -86,13 +86,18 @@ Limits and timeouts (defaults fit a single instance; `server/api/src/server.rs`,
 Behind a slow link, raise `UPLOAD_IDLE_TIMEOUT_SECS` rather than `REQUEST_TIMEOUT_SECS`. A reverse proxy has its own timeouts
 (e.g. nginx `client_body_timeout`, `proxy_read_timeout`): keep them at least as long as these.
 
-Local build: `docker build -t kura-cms .` (arm64: `--platform linux/arm64`).
+Local build: `docker build -t kura-cms .` (for the machine's architecture; another one: `--platform linux/arm64`, through QEMU, slow).
 
 ## Release (`.github/workflows/release.yml`)
 - Tag `vX.Y.Z`: image published on **GHCR** (`ghcr.io/<owner>/kura-cms`) and **Docker Hub** (`<user>/kura-cms`) with the tags `X.Y.Z`, `X.Y`, `latest`, then GitHub release (generated notes).
 - Push to `main`: `edge` image on both registries.
 - The `ci` job (the whole `ci.yml`) runs first; the image job `needs` it, so a failing test never publishes an image.
-- **linux/arm64 only** for now (`ubuntu-24.04-arm` runner, no emulation). To add amd64: `platforms: linux/amd64,linux/arm64` and an amd64 runner (or QEMU).
+- **linux/amd64 and linux/arm64** (since 04/12/2026), without emulation: the `image` job is a matrix, one native runner per
+  architecture (`ubuntu-24.04`, `ubuntu-24.04-arm`); each pushes its image **by digest only** (no tag) to both registries and
+  uploads the digest as an artifact. The `manifest` job then creates, per registry, one manifest list per tag
+  (`docker buildx imagetools create`), so `docker pull` picks the right architecture. The GitHub release `needs` it.
+  Build cache: `type=gha`, one scope per architecture (`image-linux-amd64`, `image-linux-arm64`), shared with the `docker` job of `ci.yml`.
+  The untagged per-architecture images are visible in the GHCR package (normal for multi-arch images).
 - Secrets to create in the repository: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (Docker Hub access token with write access). GHCR uses `GITHUB_TOKEN` (no setup); the package is private at its first publication: make it public in the package settings if needed.
 
 Publishing a version: `git tag v0.1.0 && git push origin v0.1.0`.

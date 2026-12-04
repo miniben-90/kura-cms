@@ -6,12 +6,11 @@ Keep it short: update it at the end of each piece of work, and add the details t
 
 **Done**: phases 0 to 6 (6f: installation MVP); phase 7 almost entirely (Library, drag and drop, settings, Site, trash, texts, covers,
 featured, site logo with a dark variant, theme installation from a zip); native HTTPS (files or Let's Encrypt) with optional HSTS; i18n lots 1 to 3, SEO per language, translatable theme texts; hardening (security reviews, timeouts, theme budget, image queue,
-database pool, local-only health check, dependency audit); CI on SQLite and PostgreSQL, arm64 image releases.
+database pool, local-only health check, dependency audit); CI on SQLite and PostgreSQL, amd64 + arm64 image releases.
 
 **Open**
 - Server: public search (proposal below, "Public search"; on hold by decision of 02/12/2026).
 - Themes: child-theme starter, CLI installation; marketplace later.
-- Quality: amd64 image if needed.
 - i18n: backoffice languages (lot 4, by the user; theme setting labels already follow `lib/ui-language.ts`); native review of the catalogs (user reports).
 - Dependencies: Solid Query 6 is a release candidate; `chrono` is unmaintained (through SeaORM, no fixed version: an audit warning).
 - Documentation: no guide of the administration itself in `Documentation/` (installation and operations only).
@@ -309,6 +308,6 @@ are therefore closed once), `kura_cms` database and `kura` user in `docker-compo
 - Settings: only the `site.*` keys are public.
 
 ## CI / Docker
-- [x] GitHub CI (fmt, clippy, tests on SQLite and PostgreSQL, minimum Rust version, API types, admin build), arm64 image, GHCR + Docker Hub
+- [x] GitHub CI (fmt, clippy, tests on SQLite and PostgreSQL, minimum Rust version, API types, admin build), amd64 + arm64 image, GHCR + Docker Hub
       publication, weekly audit, Dependabot: see `docs/DEPLOY.md`.
-- [x] Smoke scenario in CI (02/12/2026). · [x] every E2E scenario self-contained and in CI (`e2e`, 03/12/2026) · [ ] amd64 if needed.
+- [x] Smoke scenario in CI (02/12/2026). · [x] every E2E scenario self-contained and in CI (`e2e`, 03/12/2026) · [x] amd64 image (multi-arch, 04/12/2026).

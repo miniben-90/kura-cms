@@ -3,6 +3,18 @@
 Dated log of the work, **newest first**: what was done, why, and how it was checked. The current status and the decisions
 are in `docs/ROADMAP.md`; add a section here at the end of each piece of work.
 
+## Docker image for amd64 too (04/12/2026)
+- The published image was linux/arm64 only (amd64 users had to build it). `release.yml`: the `image` job is now a matrix, one
+  native runner per architecture (`ubuntu-24.04`, `ubuntu-24.04-arm`; no QEMU, the Rust build stays fast), each pushing its image
+  by digest to GHCR and Docker Hub; a new `manifest` job joins the two digests into the tags (`X.Y.Z`, `X.Y`, `latest`, `edge`)
+  with `docker buildx imagetools create`, one registry at a time; the GitHub release waits for it. Image names lowercased (GHCR
+  refuses capitals). `ci.yml`: the `docker` job (pull requests) builds both architectures too, with the same cache scopes.
+- New pinned actions: `actions/upload-artifact` v7.0.2, `actions/download-artifact` v8.0.2 (their inputs checked).
+- Docs: DEPLOY, ROADMAP (amd64 done), CLAUDE.md, the admin guide (`Documentation/01`, `02`, `06`, `README`: no more "build it
+  yourself on amd64"; that section stays for other architectures).
+- Checked: both workflows parse; the manifest script dry-run with fake digests. **Not run**: the workflows themselves (they need
+  GitHub's runners and the registry secrets), and the `jq` filter (no jq locally): check the first `edge` run on `main`.
+
 ## Docker: corepack installed in the administration stage (04/12/2026)
 - The release build failed on GitHub at `RUN corepack enable` (`corepack: not found`): Node 25+ no longer bundles corepack,
   and the stage uses `node:26-bookworm-slim`. The stage now runs `npm install --global corepack@0.36.0` first (pinned, MIT).

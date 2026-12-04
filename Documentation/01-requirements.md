@@ -7,7 +7,7 @@
 | CPU | 1 core | 2 cores or more (image resizing uses every core, see `MEDIA_CONCURRENCY`) |
 | Memory | 1 GB | 2 GB or more for photos above 24 megapixels |
 | System | Linux (any distribution with Docker, or with systemd for a source install) | Debian 12 / Ubuntu 24.04 |
-| Architecture | arm64 for the published image; any architecture when [building it yourself](02-install-docker.md#building-the-image-yourself-amd64-servers) | |
+| Architecture | amd64 or arm64 for the published image; any architecture when [building it yourself](02-install-docker.md#building-the-image-yourself) | |
 
 Decoding a large photo takes memory. By default the server processes at most one image per GB of memory (the container's limit
 if it has one): a 1 GB machine (Raspberry Pi 3) processes one image at a time. Set `MEDIA_CONCURRENCY` to override it

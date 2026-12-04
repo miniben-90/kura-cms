@@ -21,8 +21,7 @@ It ships as a single server program (`kura-cms-server`) that needs a **PostgreSQ
 | My situation | Read |
 | --- | --- |
 | I want to try kura-cms on my computer | [Docker, "Local trial"](02-install-docker.md#local-trial-without-https) |
-| I have a Raspberry Pi or another **arm64** server with Docker | [Docker](02-install-docker.md), then [reverse proxy](05-reverse-proxy.md) |
-| I have an **amd64 (x86-64)** server with Docker | [Docker, "Building the image yourself"](02-install-docker.md#building-the-image-yourself-amd64-servers), then [reverse proxy](05-reverse-proxy.md) |
+| I have a server with Docker (amd64 / x86-64, or arm64 such as a Raspberry Pi) | [Docker](02-install-docker.md), then [reverse proxy](05-reverse-proxy.md) |
 | I already run nginx or Apache on the server | [Reverse proxy](05-reverse-proxy.md#nginx) ([Apache](05-reverse-proxy.md#apache-2)) |
 | I want HTTPS with no certificate work | [Caddy](05-reverse-proxy.md#caddy), on the host or [inside Docker Compose](05-reverse-proxy.md#caddy-inside-docker-compose) |
 | The server runs kura-cms only, no proxy | [Native HTTPS](05-reverse-proxy.md#without-a-reverse-proxy-native-https) (Let's Encrypt or certificate files) |
@@ -32,7 +31,7 @@ It ships as a single server program (`kura-cms-server`) that needs a **PostgreSQ
 | I forgot my password | [Operations, "Accounts"](06-operations.md#accounts) |
 | Something does not work | [Operations, "Troubleshooting"](06-operations.md#troubleshooting) |
 
-## Quick start (Docker, arm64 server, HTTPS through a reverse proxy)
+## Quick start (Docker, amd64 or arm64 server, HTTPS through a reverse proxy)
 
 ```sh
 git clone <repository-url> kura-cms && cd kura-cms

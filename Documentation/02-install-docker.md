@@ -9,8 +9,9 @@ This is the recommended installation. `docker-compose.prod.yml`, at the root of 
 The image contains the server, the administration interface and the bundled theme. It runs as a non-root user (uid 10001),
 applies the database migrations at startup and has a health check on `/api/health`.
 
-> **Architecture**: the published images are **linux/arm64** only (Raspberry Pi 4/5, Ampere, Graviton, Apple Silicon).
-> On an amd64 (x86-64) server, [build the image yourself](#building-the-image-yourself-amd64-servers): it takes one command.
+> **Architecture**: the published images cover **linux/amd64** (x86-64 servers and PCs) and **linux/arm64** (Raspberry Pi 4/5,
+> Ampere, Graviton, Apple Silicon); Docker pulls the right one by itself. Other architectures:
+> [build the image yourself](#building-the-image-yourself).
 
 ## Installation
 
@@ -114,9 +115,10 @@ To fill a throwaway instance with sample data, run `kura-cms-server seed --dev-a
 `admin@example.com` / `dev-password-123`, whose password is public: the image refuses `seed` without the flag). **Never run
 `seed` on a real site.**
 
-## Building the image yourself (amd64 servers)
+## Building the image yourself
 
-The `Dockerfile` builds for the machine that runs the build, so building on an amd64 server gives an amd64 image.
+Not needed on amd64 and arm64 (published images). Useful for another architecture or a modified source. The `Dockerfile`
+builds for the machine that runs the build.
 
 In `docker-compose.prod.yml`, uncomment `build: .` in the `app` service, then:
 
