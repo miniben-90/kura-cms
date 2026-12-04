@@ -8,7 +8,8 @@
 FROM node:26-bookworm-slim AS admin
 WORKDIR /app
 # yarn 4 workspace at the root (single yarn.lock); yarn comes from corepack (`packageManager` field).
-RUN corepack enable
+# Node 25+ no longer ships corepack: installed from npm (pinned; bump it with the Node image).
+RUN npm install --global corepack@0.36.0 && corepack enable
 COPY package.json yarn.lock .yarnrc.yml ./
 COPY backoffice/package.json backoffice/
 RUN --mount=type=cache,target=/root/.yarn/berry/cache yarn install --immutable

@@ -3,6 +3,12 @@
 Dated log of the work, **newest first**: what was done, why, and how it was checked. The current status and the decisions
 are in `docs/ROADMAP.md`; add a section here at the end of each piece of work.
 
+## Docker: corepack installed in the administration stage (04/12/2026)
+- The release build failed on GitHub at `RUN corepack enable` (`corepack: not found`): Node 25+ no longer bundles corepack,
+  and the stage uses `node:26-bookworm-slim`. The stage now runs `npm install --global corepack@0.36.0` first (pinned, MIT).
+- Checked: local `docker build` of the whole image (admin stage, `yarn install --immutable`, backoffice build, licenses stage,
+  final image with `/app/admin` and `/app/licenses/third-party`). Not checked: the arm64 build on GitHub.
+
 ## API types from a YAML contract, `openapi-typesafe` (04/12/2026)
 - The user replaced `openapi-typescript` by `openapi-typesafe` (`gen:api` reads `docs/openapi.yaml`), with TypeScript 6 and
   `@testing-library/dom`. `docs/openapi.yaml` is now versioned next to `docs/openapi.json` (still served at `/api/openapi.json`

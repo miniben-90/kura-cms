@@ -46,7 +46,7 @@ flagged unmaintained (RUSTSEC-2026-0543, no replacement release; warning only, u
 > Every end-to-end scenario runs in CI (`e2e`); locally: `python backoffice/e2e/run.py` (`backoffice/e2e/README.md`).
 
 ## Image (`Dockerfile`, at the root)
-Four stages: administration (Node 22, yarn through corepack; also copies `themes/common`, imported by the backoffice) → server (`cargo build --release --locked`)
+Four stages: administration (Node 26, yarn through corepack, installed from npm since Node 25 no longer ships it; also copies `themes/common`, imported by the backoffice) → server (`cargo build --release --locked`)
 → licenses (`scripts/third-party-licenses.mjs --out /licenses`, with the Node binary and `node_modules` of the first stage and the cargo registry cache)
 → `debian:bookworm-slim` image with the binary, the bundled themes (`/app/themes`, `BUNDLED_THEMES_DIR`, copied into `/themes` at
 startup) and the administration (`/app/admin`).
