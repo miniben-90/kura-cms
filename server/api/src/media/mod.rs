@@ -4,6 +4,7 @@
 //! Original files are never modified; derivatives (JPEG/WebP, sRGB, without
 //! metadata) are generated on demand, then cached.
 
+pub mod memory;
 pub mod metadata;
 pub mod processor;
 pub mod raw;

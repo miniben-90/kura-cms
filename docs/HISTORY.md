@@ -3,6 +3,27 @@
 Dated log of the work, **newest first**: what was done, why, and how it was checked. The current status and the decisions
 are in `docs/ROADMAP.md`; add a section here at the end of each piece of work.
 
+## Memory after image jobs (05/12/2026)
+- Reported: an idle production container at 468 MB (`anon` 420 MB: the process's own memory, not disk cache). Cause: glibc's
+  allocator keeps the memory freed by image jobs (a decoded 24 MP photo is ~100 MB, plus resizing buffers) in up to 8 arenas
+  per core, and never returns most of it.
+- Fix (`api/src/media/memory.rs`): `ImageJob` guard in `NativeProcessor::render` and `Media::blocking` counts running jobs; the
+  last one to end calls `malloc_trim(0)`; `limit_arenas()` at the top of `api::start()` sets `M_ARENA_MAX` to 2 (`mallopt`), unless
+  `MALLOC_ARENA_MAX` is set. glibc only (`cfg(target_env = "gnu")`); nothing elsewhere.
+- Measured (Docker, 4 CPUs, 3.9 GB limit, 40 uploads of 24 MP JPEGs, 4 at a time, then their 560 derivatives; `anon` of the cgroup):
+
+  | Variant | Peak | Idle after | Time |
+  | --- | --- | --- | --- |
+  | Before | 405–451 MB | 251–313 MB | 21.0 s |
+  | `MALLOC_ARENA_MAX=2` only | 340 MB | 123 MB | |
+  | mimalloc (v3) instead of glibc | 675 MB | 400 MB (after 60 s) | |
+  | `malloc_trim` only | 445 MB | 257 MB | |
+  | `malloc_trim` + 2 arenas (kept) | 332–377 MB | 12–36 MB | 19.8 s |
+
+  mimalloc was rejected: the image jobs run on short-lived blocking threads whose freed memory it kept.
+- Checked: fmt, clippy (Windows and Linux), server tests (new `trimming_after_the_last_job_is_harmless`), Docker build and the
+  measurements above. Docs: requirements, configuration (`MALLOC_ARENA_MAX`), troubleshooting.
+
 ## Docker image for amd64 too (04/12/2026)
 - The published image was linux/arm64 only (amd64 users had to build it). `release.yml`: the `image` job is now a matrix, one
   native runner per architecture (`ubuntu-24.04`, `ubuntu-24.04-arm`; no QEMU, the Rust build stays fast), each pushing its image

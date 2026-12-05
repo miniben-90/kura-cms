@@ -13,6 +13,9 @@ Decoding a large photo takes memory. By default the server processes at most one
 if it has one): a 1 GB machine (Raspberry Pi 3) processes one image at a time. Set `MEDIA_CONCURRENCY` to override it
 ([Configuration](04-configuration.md#uploads-and-media)).
 
+Memory use goes up while photos are processed (a few hundred MB during an import) and comes back down to a few tens of MB
+once the processing ends.
+
 ## Software
 
 | Installation | You need |

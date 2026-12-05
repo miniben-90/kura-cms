@@ -227,9 +227,12 @@ impl Media {
       .acquire()
       .await
       .map_err(|e| AppError::Internal(e.into()))?;
-    tokio::task::spawn_blocking(job)
-      .await
-      .map_err(|e| AppError::Internal(e.into()))
+    tokio::task::spawn_blocking(|| {
+      let _job = super::memory::ImageJob::start();
+      job()
+    })
+    .await
+    .map_err(|e| AppError::Internal(e.into()))
   }
 
   /// Version parameter of the media URLs: changes when the file or the focal point changes.

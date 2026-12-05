@@ -36,6 +36,8 @@ use crate::{command::Cli, config::Config, state::AppState};
 
 /// Starts the server, or the requested command (`seed`). Called by `src/main.rs`.
 pub fn start() -> anyhow::Result<()> {
+  // Before any thread exists: the allocator's arenas are chosen when threads first allocate.
+  media::memory::limit_arenas();
   let cli = Cli::parse();
   let runtime = tokio::runtime::Builder::new_multi_thread()
     .enable_all()

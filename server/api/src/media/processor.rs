@@ -327,6 +327,8 @@ impl ImageProcessor for NativeProcessor {
     jobs: &[Variant],
     opts: &RenderOptions,
   ) -> Result<RenderOutput, MediaError> {
+    // Declared first, so dropped last: after the decoded image and the buffers are freed.
+    let _job = super::memory::ImageJob::start();
     let started = std::time::Instant::now();
     let mut decoded = decode_file(path, kind, opts)?;
     let (sw, sh) = (decoded.width, decoded.height);

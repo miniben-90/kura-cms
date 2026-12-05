@@ -175,6 +175,8 @@ Code in `api/src/media/`; routes in `routes/media.rs` (`/media/...`) and `routes
   extension before the magic bytes**, since most are TIFFs), `MediaUrls`.
 - `processor.rs`: `ImageProcessor` trait + `NativeProcessor`. A single decoding produces every requested variant.
   **Blocking** operation: always through `spawn_blocking` and under the `Media` semaphore (`MEDIA_CONCURRENCY`).
+  A new image job outside `render` / `Media::blocking` holds a `media::memory::ImageJob` (the last one to end returns the freed
+  memory to the system: glibc kept hundreds of MB otherwise; `docs/HISTORY.md`, "Memory after image jobs").
 - **Master** (`MASTER_NAME` = `master.jpg` in the derivative cache, `MASTER_BOX` = 2048): an original larger than 2048 px gets a working
   copy (sRGB, upright, JPEG q95 4:4:4) at upload, or on the first miss for older photos. `Media::derivative` cuts every variant the
   master covers (`processor::master_covers`: every `srcset` preset) from it, planned on the original's size (`RenderOptions::source_size`)

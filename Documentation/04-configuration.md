@@ -87,6 +87,7 @@ described in `docs/THEMES.md`.
 | `MEDIA_QUEUE_TIMEOUT_SECS` | `30` | A **visitor's** request for an image size not produced yet waits at most this long for a free image job, then gets **503** with `Retry-After`. Logged-in users and uploads always wait. |
 | `MEDIA_QUEUE_MAX` | `64` | Visitor requests allowed to wait for an image job; more are answered **503** at once (protects the server when a crawler asks for every size of every photo). |
 | `MAX_IMAGE_MEGAPIXELS` | `200` | Larger images are refused (protects memory against a crafted file). Raise it for panoramas. |
+| `MALLOC_ARENA_MAX` | `2` (set by the server) | Memory pools of the system allocator (glibc). The server limits them to 2 and returns the memory of image processing to the system when it ends, so an idle server goes back to a few tens of MB after an import. Leave it unset; a higher value only keeps more memory for no measurable speed gain. |
 
 ## Sessions
 
