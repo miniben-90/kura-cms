@@ -19,11 +19,13 @@ COPY themes/common/ themes/common/
 RUN yarn workspace kura-cms-backoffice build
 
 # --- 2. Server (Rust) ---------------------------------------------------------------------
+# The cargo registry and git caches are shared with the `licenses` stage, which BuildKit runs in parallel: `sharing=locked`,
+# otherwise both unpack the same crate at once ("failed to unpack package", `.cargo-ok`: File exists).
 FROM rust:slim-bookworm AS server
 WORKDIR /src
 COPY server/ ./
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/usr/local/cargo/git \
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,target=/src/target \
     cargo build --release --locked -p kura-cms-server \
     && cp target/release/kura-cms-server /kura-cms-server
@@ -38,8 +40,8 @@ COPY --from=admin /app/node_modules /app/node_modules
 COPY backoffice/package.json backoffice/
 COPY server/ server/
 COPY scripts/third-party-licenses.mjs scripts/
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/usr/local/cargo/git \
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
     node scripts/third-party-licenses.mjs --out /licenses
 
 # --- 4. Final image -------------------------------------------------------------------------

@@ -3,6 +3,15 @@
 Dated log of the work, **newest first**: what was done, why, and how it was checked. The current status and the decisions
 are in `docs/ROADMAP.md`; add a section here at the end of each piece of work.
 
+## Docker: cargo cache locked between stages (05/12/2026)
+- GitHub's image build failed at random: `failed to unpack package tower v0.5.3` (`.cargo-ok`: File exists) in `licenses`,
+  `Cargo.toml` missing in `server`. Both stages mount the same cargo registry cache and BuildKit runs them in parallel; cache
+  mounts are `sharing=shared` by default, so on a cold cache both unpacked the same crate at once.
+- Fix: `sharing=locked` on the registry and git cache mounts of both stages: one waits for the other (no time lost, the final
+  stage needs both).
+- Checked: a build with a new, empty BuildKit builder (`docker buildx create`, the runners' cold cache): `licenses` waits for
+  `cargo build`, then succeeds; the image builds.
+
 ## Memory after image jobs (05/12/2026)
 - Reported: an idle production container at 468 MB (`anon` 420 MB: the process's own memory, not disk cache). Cause: glibc's
   allocator keeps the memory freed by image jobs (a decoded 24 MP photo is ~100 MB, plus resizing buffers) in up to 8 arenas
