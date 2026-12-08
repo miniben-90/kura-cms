@@ -20,15 +20,15 @@
     "format:check": "prettier --ignore-path ../.prettierignore --check src *.config.* index.html"
   },
   "dependencies": {
-    "@kobalte/core": "2.0.0",
-    "@lucide/solid": "^1.77.0",
+    "@kobalte/core": "2.1.0",
+    "@lucide/solid": "^1.89.0",
     "@solidjs/router": "^2.0.1",
-    "@solidjs/web": "^2.0.3",
+    "@solidjs/web": "^2.0.5",
     "@tanstack/solid-query": "6.0.0-rc.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "solid-js": "^2.0.3",
-    "tailwind-merge": "^3.3.1"
+    "solid-js": "^2.0.5",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

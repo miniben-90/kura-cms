@@ -368,9 +368,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@kobalte/core@npm:2.0.0":
-  version: 2.0.0
-  resolution: "@kobalte/core@npm:2.0.0"
+"@kobalte/core@npm:2.1.0":
+  version: 2.1.0
+  resolution: "@kobalte/core@npm:2.1.0"
   dependencies:
     "@floating-ui/dom": "npm:^1.8.0"
     "@internationalized/number": "npm:^3.6.9"
@@ -394,7 +394,7 @@ __metadata:
   peerDependencies:
     "@solidjs/web": ^2.0.0
     solid-js: ^2.0.0
-  checksum: 10c0/ffb17ae9ccaa8df22170af10e306c49a03d7542b7f2253839f853f90fdd2a4b52ee528dc124b07745e3b01089d4798d36bd40a91be096a124a19877e4cf098f0
+  checksum: 10c0/78fa7326f2e15bbff4216aed15dd6bfb52413a731551d907a16b8ef51da6d98ccaaf8ee2e625d321a907aec9058745fd6f3077f9d154c4c0e2cef001eeee11c9
   languageName: node
   linkType: hard
 
@@ -416,12 +416,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lucide/solid@npm:^1.77.0":
-  version: 1.77.0
-  resolution: "@lucide/solid@npm:1.77.0"
+"@lucide/solid@npm:^1.89.0":
+  version: 1.89.0
+  resolution: "@lucide/solid@npm:1.89.0"
   peerDependencies:
     solid-js: ^2.0.0-rc.0
-  checksum: 10c0/1250b9601b0bdb9b17c9de2407a878dcca347030c6a8edccfd3e78220ecc82c53f9be2ce4799d0199e2e70cc6292b292fec81269f6ef721d17120bd019ed75b2
+  checksum: 10c0/dc42976a62f406f091fe2429f8d8de483d6404ac852de392872d578b9912a212f5c81b21bd09bae5f8d66243741907fd781b05447cc7d146d00232376f0d821b
   languageName: node
   linkType: hard
 
@@ -1141,6 +1141,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@solidjs/signals@npm:^2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/signals@npm:2.0.5"
+  checksum: 10c0/b3c8ffa725c052aec006d03053bb4c56e5f06290121f101a5fbaef6ea27c238992dd3b8138327ae5938815ac0014103ef975f1ac318129aa307c80a4a0cb0202
+  languageName: node
+  linkType: hard
+
 "@solidjs/testing-library@npm:1.0.0-rc.2":
   version: 1.0.0-rc.2
   resolution: "@solidjs/testing-library@npm:1.0.0-rc.2"
@@ -1183,16 +1190,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@solidjs/web@npm:^2.0.3":
-  version: 2.0.3
-  resolution: "@solidjs/web@npm:2.0.3"
+"@solidjs/web@npm:^2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/web@npm:2.0.5"
   dependencies:
     csstype: "npm:^3.1.0"
     seroval: "npm:^1.8.0"
     seroval-plugins: "npm:^1.8.0"
   peerDependencies:
-    solid-js: ^2.0.3
-  checksum: 10c0/97e2289ad71a4807eab02de12988e417ccc4059c12e17adf2b6707e143c1a56660513aed6672d797580cbec4f0cc0eee573b5c7ac00f70804c7b85b03504f47d
+    solid-js: ^2.0.5
+  checksum: 10c0/7f13157d11d9b33dfe58a67c6a0a8c6250c385212a8f6fe416ef44ac154def321bcdf5f0ce02a4f155d7fddebde1c5058f0532bddeef37bb1f89cb62c65d67de
   languageName: node
   linkType: hard
 
@@ -2651,13 +2658,13 @@ __metadata:
   resolution: "kura-cms-backoffice@workspace:backoffice"
   dependencies:
     "@eslint/js": "npm:^10.0.1"
-    "@kobalte/core": "npm:2.0.0"
-    "@lucide/solid": "npm:^1.77.0"
+    "@kobalte/core": "npm:2.1.0"
+    "@lucide/solid": "npm:^1.89.0"
     "@solidjs/diagnostics": "npm:^2.0.3"
     "@solidjs/router": "npm:^2.0.1"
     "@solidjs/testing-library": "npm:1.0.0-rc.2"
     "@solidjs/vite-plugin": "npm:^3.0.1"
-    "@solidjs/web": "npm:^2.0.3"
+    "@solidjs/web": "npm:^2.0.5"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@tanstack/solid-query": "npm:6.0.0-rc.6"
     "@testing-library/dom": "npm:^10.4.2"
@@ -2672,8 +2679,8 @@ __metadata:
     jsdom: "npm:^31.0.1"
     openapi-typesafe: "npm:^1.0.0-rc.16"
     prettier: "npm:^3.10.1"
-    solid-js: "npm:^2.0.3"
-    tailwind-merge: "npm:^3.3.1"
+    solid-js: "npm:^2.0.5"
+    tailwind-merge: "npm:^3.7.3"
     tailwindcss: "npm:^4.3.5"
     tw-animate-css: "npm:^1.4.0"
     typescript: "npm:6"
@@ -3362,14 +3369,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"solid-js@npm:^2.0.3":
-  version: 2.0.3
-  resolution: "solid-js@npm:2.0.3"
+"solid-js@npm:^2.0.5":
+  version: 2.0.5
+  resolution: "solid-js@npm:2.0.5"
   dependencies:
-    "@solidjs/signals": "npm:^2.0.3"
+    "@solidjs/signals": "npm:^2.0.5"
     seroval: "npm:^1.8.0"
     seroval-plugins: "npm:^1.8.0"
-  checksum: 10c0/3ee580719ff8acdd64fe1feb62338490692c833e1698126be9100df2da02a2c9bea9f4f0837ab41d5544ddf579957398ce099e585aa6ed4d585e851f0b8d6ec7
+  checksum: 10c0/c39f473fe38991b69c1743d2f342088263a9e88013b3b68e6b57cd645facac6c82c9b10c874580b00510d61080bfdf4123eb3311accff78fe21edd51f1c29aa4
   languageName: node
   linkType: hard
 
@@ -3446,10 +3453,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tailwind-merge@npm:^3.3.1":
-  version: 3.7.0
-  resolution: "tailwind-merge@npm:3.7.0"
-  checksum: 10c0/1b1439fe30b6ee63fc3abc1c985bf9beb8529eb2db21cc321bd8c7cf73f36cd4ec80846ea10af8ae09175810f385336c22a6ce355a0b5cce69432d49672f90c1
+"tailwind-merge@npm:^3.7.3":
+  version: 3.7.3
+  resolution: "tailwind-merge@npm:3.7.3"
+  checksum: 10c0/df4416035adf670ca344a1cdb5ec2c3fa2a87800d3bf9f441a4a19fc239640f272874cf02f215d8f79937e8edc7d3e69e09d91dce1a80dc8d40840f8fa91acc0
   languageName: node
   linkType: hard
 
