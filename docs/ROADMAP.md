@@ -221,7 +221,8 @@ Not started: kept here so that the analysis is not lost. To confirm with the pro
 - **Page cache**: in memory (`moka`), full response replayed without touching the database. Emptied entirely after every successful
   API write (except login, tokens, account). `PAGE_CACHE_TTL_SECS` (300; 0 disables) also bounds the delay of a **scheduled publication**;
   `PAGE_CACHE_MAX_MB` (64). Key: host + path + only `page`/`album`. Never: `/api`, `/media`, `/themes`, `/admin`, redirects,
-  responses with a cookie. Disabled with `THEME_RELOAD`. Diagnostic header `X-Cache`.
+  responses with a cookie. Disabled with `THEME_RELOAD`. Diagnostic header `X-Cache`. Entries are kept **compressed** (brotli
+  and gzip, 08/12/2026); everything else is compressed on the fly (`api/src/compression.rs`), so a proxy no longer needs to.
   **Known limit**: a change on disk (theme files) or in the database outside the API does not invalidate the cache before expiry;
   restart the server or wait for the lifetime.
 - **Themes (API)**: the list only reads manifests (a broken theme is listed with its reason); **activation** compiles every template

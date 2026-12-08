@@ -19,6 +19,10 @@
 //! - **Theme preview** (`site/preview.rs`): a request with the preview cookie neither reads nor fills the cache, and its
 //!   response is `private, no-store`, whether or not the preview applies (that needs a session: not checked here).
 //! - Disabled in `THEME_RELOAD` mode (theme development).
+//! - **Compression** (`crate::compression`): a page of [`compression::MIN_BYTES`] or more is kept **compressed only**
+//!   (brotli and gzip, made once when stored, on a blocking thread) and served in the encoding the client prefers, with
+//!   `Vary: Accept-Encoding` and a weak ETag; a client that accepts neither gets the gzip copy decompressed. The size
+//!   limit counts the compressed bytes (5 to 10 times fewer than the HTML).
 //! - Diagnostic header `X-Cache: HIT | MISS`.
 
 use std::{
@@ -39,7 +43,10 @@ use axum::{
 use moka::sync::Cache;
 
 use super::base_url;
-use crate::state::AppState;
+use crate::{
+  compression::{self, Encoding, Precompressed},
+  state::AppState,
+};
 
 /// Beyond this, a response is not kept (it is simply served).
 const MAX_ENTRY_BYTES: usize = 8 * 1024 * 1024;
@@ -52,7 +59,30 @@ struct Cached {
   content_type: HeaderValue,
   etag: Option<HeaderValue>,
   cache_control: Option<HeaderValue>,
-  body: Bytes,
+  body: Stored,
+}
+
+/// Body of a cached page: compressed in both encodings, or as is when small (or when compression failed).
+enum Stored {
+  Plain(Bytes),
+  Compressed(Precompressed),
+}
+
+impl Stored {
+  /// CPU-bound for a large body: call it from `spawn_blocking`.
+  fn new(body: Bytes) -> Self {
+    if body.len() < compression::MIN_BYTES {
+      return Self::Plain(body);
+    }
+    Precompressed::new(&body).map_or(Self::Plain(body), Self::Compressed)
+  }
+
+  fn len(&self) -> usize {
+    match self {
+      Self::Plain(b) => b.len(),
+      Self::Compressed(c) => c.weight(),
+    }
+  }
 }
 
 pub struct PageCache {
@@ -120,14 +150,14 @@ impl PageCache {
   /// Keeps a page rendered since `generation` unless an invalidation happened meanwhile. An invalidation that
   /// lands between the first check and the insertion is caught by the second check (its counter was already
   /// incremented), or empties the cache after the insertion: either way, the stale page does not stay.
-  fn insert_if_current(&self, key: String, value: Cached, generation: u64) {
+  fn insert_if_current(&self, key: String, value: Arc<Cached>, generation: u64) {
     let Some(c) = self.store_for(value.status) else {
       return;
     };
     if self.generation() != generation {
       return;
     }
-    c.insert(key.clone(), Arc::new(value));
+    c.insert(key.clone(), value);
     if self.generation() != generation {
       c.invalidate(&key);
     }
@@ -187,20 +217,57 @@ fn cacheable_response(res: &Response) -> bool {
       })
 }
 
-fn replay(c: &Cached, if_none_match: Option<&str>) -> Response {
+/// Headers of the request that choose the answer to a cached page.
+struct Conditions {
+  if_none_match: Option<String>,
+  accept_encoding: Option<String>,
+}
+
+impl Conditions {
+  fn of(req: &Request) -> Self {
+    let get = |name| {
+      req
+        .headers()
+        .get(name)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned)
+    };
+    Self {
+      if_none_match: get(header::IF_NONE_MATCH),
+      accept_encoding: get(header::ACCEPT_ENCODING),
+    }
+  }
+}
+
+/// Answer from a cached page (`x_cache`: `HIT`, or `MISS` for the request that stored it).
+fn replay(c: &Cached, conditions: &Conditions, x_cache: &'static str) -> Response {
+  let encoding = match &c.body {
+    Stored::Plain(_) => Encoding::Identity,
+    Stored::Compressed(_) => compression::negotiate(conditions.accept_encoding.as_deref()),
+  };
+  // The compressed bytes differ from the uncompressed ones: weak ETag (comparisons ignore `W/`).
+  let etag = c.etag.as_ref().map(|e| match encoding {
+    Encoding::Identity => e.clone(),
+    _ => compression::weak(e),
+  });
+  let bare = |e: &str| e.trim().trim_start_matches("W/").to_owned();
   let not_modified = c.status == StatusCode::OK
-    && match (&c.etag, if_none_match) {
-      (Some(etag), Some(given)) => given
-        .split(',')
-        .any(|t| t.trim().trim_start_matches("W/") == etag.to_str().unwrap_or("")),
+    && match (&etag, &conditions.if_none_match) {
+      (Some(etag), Some(given)) => {
+        let etag = bare(etag.to_str().unwrap_or(""));
+        given.split(',').any(|t| bare(t) == etag)
+      }
       _ => false,
     };
-  let mut res = Response::builder().header("x-cache", "HIT");
-  if let Some(e) = &c.etag {
+  let mut res = Response::builder().header("x-cache", x_cache);
+  if let Some(e) = &etag {
     res = res.header(header::ETAG, e);
   }
   if let Some(cc) = &c.cache_control {
     res = res.header(header::CACHE_CONTROL, cc);
+  }
+  if matches!(c.body, Stored::Compressed(_)) {
+    res = res.header(header::VARY, "accept-encoding");
   }
   if not_modified {
     return res
@@ -208,10 +275,26 @@ fn replay(c: &Cached, if_none_match: Option<&str>) -> Response {
       .body(Body::empty())
       .unwrap_or_default();
   }
+  let body = match &c.body {
+    Stored::Plain(b) => Some(b.clone()),
+    Stored::Compressed(z) => z.get(encoding),
+  };
+  let Some(body) = body else {
+    return Response::builder()
+      .status(StatusCode::INTERNAL_SERVER_ERROR)
+      .body(Body::empty())
+      .unwrap_or_default();
+  };
+  if let Some(value) = encoding
+    .header()
+    .filter(|_| matches!(c.body, Stored::Compressed(_)))
+  {
+    res = res.header(header::CONTENT_ENCODING, value);
+  }
   res
     .status(c.status)
     .header(header::CONTENT_TYPE, &c.content_type)
-    .body(Body::from(c.body.clone()))
+    .body(Body::from(body))
     .unwrap_or_default()
 }
 
@@ -249,13 +332,9 @@ pub async fn layer(State(state): State<AppState>, req: Request, next: Next) -> R
     base_url(&state, req.headers()),
     normalized_query(req.uri().query())
   );
-  let if_none_match = req
-    .headers()
-    .get(header::IF_NONE_MATCH)
-    .and_then(|v| v.to_str().ok())
-    .map(str::to_owned);
+  let conditions = Conditions::of(&req);
   if let Some(hit) = state.page_cache.get(&key) {
-    return replay(&hit, if_none_match.as_deref());
+    return replay(&hit, &conditions, "HIT");
   }
   // Read before rendering: a write that lands during the rendering makes this page stale.
   let generation = state.page_cache.generation();
@@ -272,18 +351,24 @@ pub async fn layer(State(state): State<AppState>, req: Request, next: Next) -> R
   };
   if bytes.len() <= MAX_ENTRY_BYTES
     && let Some(content_type) = parts.headers.get(header::CONTENT_TYPE).cloned()
+    // Compressed before answering, so that the next request is a hit (and this one is not compressed twice).
+    && let Ok(body) = tokio::task::spawn_blocking({
+      let bytes = bytes.clone();
+      move || Stored::new(bytes)
+    })
+    .await
   {
-    state.page_cache.insert_if_current(
-      key,
-      Cached {
-        status: parts.status,
-        content_type,
-        etag: parts.headers.get(header::ETAG).cloned(),
-        cache_control: parts.headers.get(header::CACHE_CONTROL).cloned(),
-        body: bytes.clone(),
-      },
-      generation,
-    );
+    let cached = Arc::new(Cached {
+      status: parts.status,
+      content_type,
+      etag: parts.headers.get(header::ETAG).cloned(),
+      cache_control: parts.headers.get(header::CACHE_CONTROL).cloned(),
+      body,
+    });
+    state
+      .page_cache
+      .insert_if_current(key, Arc::clone(&cached), generation);
+    return replay(&cached, &conditions, "MISS");
   }
   parts
     .headers
@@ -355,14 +440,14 @@ mod tests {
     }
   }
 
-  fn page(body: &'static [u8]) -> Cached {
-    Cached {
+  fn page(body: &'static [u8]) -> Arc<Cached> {
+    Arc::new(Cached {
       status: StatusCode::OK,
       content_type: HeaderValue::from_static("text/html"),
       etag: None,
       cache_control: None,
-      body: Bytes::from_static(body),
-    }
+      body: Stored::Plain(Bytes::from_static(body)),
+    })
   }
 
   #[test]
@@ -379,10 +464,15 @@ mod tests {
   #[test]
   fn a_flood_of_404_pages_does_not_evict_real_pages() {
     let c = PageCache::new(60, 1);
-    let entry = |size: usize, status| Cached {
-      status,
-      body: Bytes::from(vec![b'x'; size]),
-      ..page(b"")
+    // Plain bodies: the weight is the byte count (`Stored::new` would compress these runs to almost nothing).
+    let entry = |size: usize, status| {
+      Arc::new(Cached {
+        status,
+        content_type: HeaderValue::from_static("text/html"),
+        etag: None,
+        cache_control: None,
+        body: Stored::Plain(Bytes::from(vec![b'x'; size])),
+      })
     };
     c.insert_if_current(
       "home".into(),
@@ -433,6 +523,8 @@ mod tests {
 
     // A rendering that started after the write is kept.
     c.insert_if_current("k".into(), page(b"fresh"), c.generation());
-    assert_eq!(c.get("k").unwrap().body, Bytes::from_static(b"fresh"));
+    assert!(
+      matches!(&c.get("k").unwrap().body, Stored::Plain(b) if b == &Bytes::from_static(b"fresh"))
+    );
   }
 }

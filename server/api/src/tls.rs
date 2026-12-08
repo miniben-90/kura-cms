@@ -59,6 +59,9 @@ pub struct Acceptor {
   pub challenge: Option<Arc<ServerConfig>>,
 }
 
+/// rustls on ring. Deprecated since rustls 0.23.48 because ring has no post-quantum key exchange (rustls' answer is
+/// the aws-lc-rs provider: a C build and other licenses, not decided yet). Still supported and secure otherwise.
+#[allow(deprecated)]
 fn provider() -> Arc<CryptoProvider> {
   Arc::new(rustls::crypto::ring::default_provider())
 }

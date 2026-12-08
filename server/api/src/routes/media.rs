@@ -153,16 +153,17 @@ fn if_range_allows(headers: &HeaderMap, etag: &str) -> bool {
     .is_none_or(|v| v.trim() == etag)
 }
 
-/// Response for a file at `path`, streamed, with `Range`, `ETag` and cache headers.
-struct FileReply<'a> {
-  path: &'a FsPath,
-  content_type: &'static str,
-  cache_control: &'static str,
+/// Response for a file at `path`, streamed, with `Range`, `ETag` and cache headers. Also serves the files of the
+/// themes (`site/assets.rs`).
+pub(crate) struct FileReply<'a> {
+  pub path: &'a FsPath,
+  pub content_type: &'static str,
+  pub cache_control: &'static str,
   /// `Content-Disposition` value, for a download.
-  disposition: Option<String>,
+  pub disposition: Option<String>,
 }
 
-async fn serve_file(request: &HeaderMap, reply: FileReply<'_>) -> AppResult<Response> {
+pub(crate) async fn serve_file(request: &HeaderMap, reply: FileReply<'_>) -> AppResult<Response> {
   let mut file = tokio::fs::File::open(reply.path).await.map_err(fs_error)?;
   let meta = file.metadata().await.map_err(fs_error)?;
   let len = meta.len();

@@ -3,6 +3,27 @@
 Dated log of the work, **newest first**: what was done, why, and how it was checked. The current status and the decisions
 are in `docs/ROADMAP.md`; add a section here at the end of each piece of work.
 
+## Compression; theme files streamed (08/12/2026)
+- **Compression** (`api/src/compression.rs`), so far left to the reverse proxy (none with native HTTPS: pages went out uncompressed):
+  - Page cache: a page of 1 KB or more is kept **compressed only**, brotli 6 and gzip 6, on a blocking thread before the miss is
+    answered (the next request is still a hit); replayed in the client's preferred encoding (`Accept-Encoding` with `q` weights),
+    `Vary: Accept-Encoding`, weak ETag when compressed; identity = gzip copy decompressed. The cache's weight counts the
+    compressed bytes. Levels measured on a 42 KB gallery page: brotli 9 + gzip 9 took 12 ms for the same sizes as 6 + 6 (2.7 ms).
+  - Everything else: tower-http `CompressionLayer` (features `compression-br`, `compression-gzip`), level 4; never images
+    (except SVG), fonts, zip/gzip, `application/octet-stream` (RAW originals), ranges, nor an already encoded response.
+  - `weak_etag_when_encoded`: compressed responses get `W/` ETags; comparisons already ignored `W/`.
+  - New crates: `brotli` 9 (BSD-3-Clause AND MIT; also used by tower-http's codec) and `flate2` (already in the tree).
+- **Theme files** (`site/assets.rs`): served by `routes/media.rs::serve_file` (streamed, `ETag` → `304`, ranges) instead of being
+  read in memory without ETag; SVG still sandboxed.
+- Docs: reverse-proxy guide (no compression needed in the proxy, blocks removed, a `curl` check; a broken `-w '%{http_code}\n'`
+  fixed), configuration (`PAGE_CACHE_MAX_MB`), ROADMAP, `server/CLAUDE.md`.
+- Your uncommitted bump of `rustls` to 0.23.48 deprecates `rustls::crypto::ring::default_provider` (no post-quantum key exchange;
+  rustls points to aws-lc-rs): `#[allow(deprecated)]` with a note in `tls.rs` and `tests/tls.rs`, so clippy `-D warnings` passes.
+  Moving to aws-lc-rs is left open (C build, licenses).
+- Checked: new tests `cached_pages_are_served_compressed` (br/gzip/identity same page, `Vary`, weak and strong ETags, `304` across
+  encodings), `other_responses_are_compressed_on_the_fly` (API, theme CSS with `304`, WOFF2 not compressed), unit tests of the
+  negotiation, the round trip and the weak ETags; fmt, clippy, all server tests, E2E.
+
 ## Docker: cargo cache locked between stages (05/12/2026)
 - GitHub's image build failed at random: `failed to unpack package tower v0.5.3` (`.cargo-ok`: File exists) in `licenses`,
   `Cargo.toml` missing in `server`. Both stages mount the same cargo registry cache and BuildKit runs them in parallel; cache

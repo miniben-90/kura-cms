@@ -19,6 +19,8 @@ name = "integration"
 path = "tests/integration.rs"
 
 [dependencies]
+brotli             = { workspace = true }
+flate2             = { workspace = true }
 entity             = { workspace = true }
 migration          = { workspace = true }
 anyhow             = { workspace = true }

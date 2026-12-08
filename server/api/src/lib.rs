@@ -3,6 +3,7 @@ pub mod auth;
 pub mod blocks;
 pub mod cli;
 pub mod command;
+pub mod compression;
 pub mod config;
 pub mod database;
 pub mod defaults;

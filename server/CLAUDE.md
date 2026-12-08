@@ -85,7 +85,14 @@ Complements the root `CLAUDE.md` (working method, commands, cross-cutting rules)
 
 ## Streaming, page cache, administration pages (phase 6, continued)
 - **Large files**: `routes/media.rs::serve_file` always sends as a **stream** (`ReaderStream`, 64 KiB blocks) with `Range`, `If-Range`,
-  `ETag`. Never read an original or a derivative in memory to serve it. `parse_range` is tested separately.
+  `ETag`. Never read an original or a derivative in memory to serve it. `parse_range` is tested separately. The theme files
+  (`site/assets.rs`) go through it too.
+- **Compression** (`compression.rs`): the page cache keeps pages of 1 KB or more **compressed only** (brotli 6 + gzip 6, made on a
+  blocking thread before the miss is answered, so the next request is a hit) and replays the encoding the client prefers
+  (`Vary: Accept-Encoding`; identity = the gzip copy decompressed). Everything else: tower-http `CompressionLayer` (level 4), never
+  images, fonts, zip/gzip, `application/octet-stream`, ranges, or a response that already has a `Content-Encoding`. A compressed
+  response gets a weak ETag (`W/`); every `If-None-Match` comparison ignores `W/`. A new binary content type that must not be
+  compressed goes into `compression::layer`.
 - **Uploads**: `routes/photos.rs::read_upload` writes to disk as data arrives; the temporary file is a `TmpFile` (deleted on
   drop, **including when the request is aborted**); every text field goes through `read_text` (capped). Do not reintroduce `field.text()`.
 - **Page cache** (`site/cache.rs`): middleware on the whole router. **Every new API write under `/api` already invalidates the cache**

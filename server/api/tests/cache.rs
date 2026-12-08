@@ -16,6 +16,8 @@ struct Resp {
   status: StatusCode,
   headers: HeaderMap,
   body: String,
+  /// The body as received (compressed when `Content-Encoding` is set).
+  bytes: axum::body::Bytes,
 }
 
 impl Resp {
@@ -27,6 +29,27 @@ impl Resp {
   }
   fn has(&self, s: &str) -> bool {
     self.body.contains(s)
+  }
+  fn header(&self, name: &str) -> &str {
+    self.headers.get(name).map_or("", |v| v.to_str().unwrap())
+  }
+  /// The body decoded according to its `Content-Encoding`.
+  fn decoded(&self) -> Vec<u8> {
+    use std::io::Read;
+    let mut out = Vec::new();
+    match self.header("content-encoding") {
+      "br" => {
+        brotli::BrotliDecompress(&mut &self.bytes[..], &mut out).unwrap();
+      }
+      "gzip" => {
+        flate2::read::GzDecoder::new(&self.bytes[..])
+          .read_to_end(&mut out)
+          .unwrap();
+      }
+      "" => out.extend_from_slice(&self.bytes),
+      other => panic!("unexpected encoding {other}"),
+    }
+    out
   }
 }
 
@@ -102,6 +125,7 @@ impl Site {
       status,
       headers,
       body: String::from_utf8_lossy(&bytes).into_owned(),
+      bytes,
     }
   }
 
@@ -128,6 +152,159 @@ impl Site {
       .as_i64()
       .unwrap()
   }
+}
+
+/// Cached pages are kept compressed and served in the encoding the client prefers, the same page whatever the encoding.
+#[tokio::test]
+async fn cached_pages_are_served_compressed() {
+  let s = site().await;
+  let br = s
+    .send(
+      Method::GET,
+      "/photos",
+      &[("accept-encoding", "gzip, deflate, br, zstd")],
+      None,
+    )
+    .await;
+  assert_eq!((br.status, br.cache()), (StatusCode::OK, "MISS"));
+  assert_eq!(
+    br.header("content-encoding"),
+    "br",
+    "the request that stores the page too"
+  );
+  assert_eq!(br.header("vary"), "accept-encoding");
+  assert!(
+    br.header("etag").starts_with("W/\""),
+    "{}",
+    br.header("etag")
+  );
+  let plain = s.get("/photos").await;
+  assert_eq!(
+    (plain.cache(), plain.header("content-encoding")),
+    ("HIT", "")
+  );
+  assert_eq!(plain.header("vary"), "accept-encoding");
+  assert!(
+    plain.header("etag").starts_with('"'),
+    "strong when not compressed"
+  );
+  assert!(plain.has("<html"), "readable as is");
+  let gzip = s
+    .send(Method::GET, "/photos", &[("accept-encoding", "gzip")], None)
+    .await;
+  assert_eq!(
+    (gzip.cache(), gzip.header("content-encoding")),
+    ("HIT", "gzip")
+  );
+  let hit_br = s
+    .send(Method::GET, "/photos", &[("accept-encoding", "br")], None)
+    .await;
+  assert_eq!(
+    (hit_br.cache(), hit_br.header("content-encoding")),
+    ("HIT", "br")
+  );
+  for r in [&br, &gzip, &hit_br] {
+    assert_eq!(r.decoded(), plain.bytes, "same page once decoded");
+    assert!(
+      r.bytes.len() * 3 < plain.bytes.len(),
+      "compressed: {} of {}",
+      r.bytes.len(),
+      plain.bytes.len()
+    );
+  }
+  // Revalidation works across encodings (the weak and the strong ETag name the same page).
+  for (accept, etag) in [("br", plain.header("etag")), ("", br.header("etag"))] {
+    let again = s
+      .send(
+        Method::GET,
+        "/photos",
+        &[("accept-encoding", accept), ("if-none-match", etag)],
+        None,
+      )
+      .await;
+    assert_eq!(again.status, StatusCode::NOT_MODIFIED, "{accept:?} {etag}");
+    assert!(again.bytes.is_empty());
+  }
+}
+
+/// What the page cache does not hold is compressed on the fly: API answers, theme files (also revalidated with their
+/// ETag now); fonts are not (compressed already).
+#[tokio::test]
+async fn other_responses_are_compressed_on_the_fly() {
+  let s = site().await;
+  let cookie = s.cookie.clone();
+  let api = s
+    .send(
+      Method::GET,
+      "/api/photos",
+      &[("cookie", &cookie), ("accept-encoding", "gzip")],
+      None,
+    )
+    .await;
+  assert_eq!(
+    (api.status, api.header("content-encoding")),
+    (StatusCode::OK, "gzip")
+  );
+  assert!(serde_json::from_slice::<Value>(&api.decoded()).is_ok());
+
+  let css = "/themes/default/assets/style.css";
+  let plain = s.get(css).await;
+  assert_eq!(
+    (plain.status, plain.header("content-encoding")),
+    (StatusCode::OK, "")
+  );
+  assert_eq!(plain.header("accept-ranges"), "bytes");
+  let etag = plain.header("etag").to_owned();
+  assert!(etag.starts_with('"'), "{etag}");
+  let br = s
+    .send(Method::GET, css, &[("accept-encoding", "br")], None)
+    .await;
+  assert_eq!(br.header("content-encoding"), "br");
+  assert_eq!(
+    br.header("etag"),
+    format!("W/{etag}"),
+    "weak once compressed"
+  );
+  assert!(
+    br.header("accept-ranges").is_empty(),
+    "no ranges on a compressed body"
+  );
+  assert_eq!(br.decoded(), plain.bytes);
+  for given in [etag.clone(), format!("W/{etag}")] {
+    let again = s
+      .send(
+        Method::GET,
+        css,
+        &[("accept-encoding", "br"), ("if-none-match", &given)],
+        None,
+      )
+      .await;
+    assert_eq!(again.status, StatusCode::NOT_MODIFIED, "{given}");
+  }
+
+  let fonts = std::fs::read_dir(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../themes/default/assets/fonts"
+  ))
+  .unwrap();
+  let font = fonts
+    .flatten()
+    .map(|e| e.file_name().into_string().unwrap())
+    .find(|n| n.ends_with(".woff2"))
+    .expect("a WOFF2 font in the default theme");
+  let font = s
+    .send(
+      Method::GET,
+      &format!("/themes/default/assets/fonts/{font}"),
+      &[("accept-encoding", "br, gzip")],
+      None,
+    )
+    .await;
+  assert_eq!(
+    (font.status, font.header("content-encoding")),
+    (StatusCode::OK, "")
+  );
+  assert_eq!(font.header("content-type"), "font/woff2");
 }
 
 #[tokio::test]

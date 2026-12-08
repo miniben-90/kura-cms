@@ -50,7 +50,9 @@ fn limits(header_read_timeout: Duration) -> server::Limits {
   }
 }
 
-/// A TLS client trusting only `root`, offering HTTP/2 and HTTP/1.1 (as browsers do).
+/// A TLS client trusting only `root`, offering HTTP/2 and HTTP/1.1 (as browsers do). On ring, like the server
+/// (`api::tls::provider`: deprecated since rustls 0.23.48, see there).
+#[allow(deprecated)]
 fn client(root: CertificateDer<'static>) -> tokio_rustls::TlsConnector {
   let mut roots = rustls::RootCertStore::empty();
   roots.add(root).unwrap();

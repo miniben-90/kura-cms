@@ -3,8 +3,11 @@
 kura-cms speaks plain HTTP on port 8080. In production, a **reverse proxy** usually sits in front of it and handles:
 
 - HTTPS (certificates, HTTP → HTTPS redirect, HSTS);
-- compression of pages, stylesheets and scripts (kura-cms does not compress its responses itself);
 - passing the visitor's real address to kura-cms.
+
+Compression is **not** needed in the proxy: kura-cms compresses its pages, stylesheets, scripts and API answers itself
+(brotli or gzip). A compression setting left in an existing proxy configuration is harmless: proxies do not compress
+again a response that is already compressed.
 
 This page gives complete configurations for [nginx](#nginx), [Apache 2](#apache-2) and [Caddy](#caddy). A server with nothing else on it
 can also do without a proxy: see [Without a reverse proxy](#without-a-reverse-proxy-native-https). In every example,
@@ -21,6 +24,7 @@ replace `photos.example.com` by your domain and `127.0.0.1:8080` by the address 
 | HTTPS only | The session cookie is marked `Secure` | `COOKIE_SECURE=true` |
 | Accept bodies as large as the largest upload | Otherwise uploads fail with **413** | `MAX_UPLOAD_MB` (256 by default) |
 | Timeouts at least as long as kura-cms's | Otherwise large uploads are cut by the proxy | `UPLOAD_*` (see below) |
+| No compression needed | kura-cms compresses its responses (brotli, gzip); the proxy passes them as they are | – |
 | Do **not** add `Content-Security-Policy` or `X-Frame-Options` | kura-cms sets its own per page (the text editor needs specific ones); a second header would break it | – |
 | kura-cms reachable **only** through the proxy | See below | `HOST=127.0.0.1`, or Docker port bound to `127.0.0.1` |
 
@@ -116,14 +120,6 @@ server {
     client_max_body_size    260m;
     client_body_timeout     120s;
     proxy_request_buffering off;
-
-    # Compression of text responses (images are already compressed).
-    gzip on;
-    gzip_vary on;
-    gzip_proxied any;
-    gzip_min_length 1024;
-    gzip_types text/css application/javascript application/json application/xml
-               application/atom+xml image/svg+xml text/plain;
 
     location / {
         proxy_pass http://kura_cms;
@@ -225,12 +221,6 @@ sudo certbot certonly --webroot -w /var/www/certbot -d photos.example.com --depl
     ProxyPass        / http://127.0.0.1:8080/ nocanon connectiontimeout=5 timeout=300 keepalive=On
     ProxyPassReverse / http://127.0.0.1:8080/
 
-    # Compression of text responses.
-    <IfModule mod_deflate.c>
-        AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript \
-            application/json application/xml application/atom+xml image/svg+xml
-    </IfModule>
-
     ErrorLog  ${APACHE_LOG_DIR}/kura-cms-error.log
     CustomLog ${APACHE_LOG_DIR}/kura-cms-access.log combined
 </VirtualHost>
@@ -267,9 +257,6 @@ sudo apt install -y caddy     # or see https://caddyserver.com/docs/install
 
 ```caddy
 photos.example.com {
-	# Compression of text responses.
-	encode zstd gzip
-
 	# Uploads: MAX_UPLOAD_MB (256) plus the form overhead.
 	request_body {
 		max_size 260MB
@@ -302,7 +289,6 @@ Everything in containers, no proxy to install on the host. Next to `docker-compo
 
 ```caddy
 photos.example.com {
-	encode zstd gzip
 	request_body {
 		max_size 260MB
 	}
@@ -398,7 +384,7 @@ With Cloudflare, also set the SSL mode to **Full (strict)**, so that the connect
 ## Without a reverse proxy (native HTTPS)
 
 kura-cms can serve HTTPS itself, for a server with nothing else on it (all variables: [Configuration](04-configuration.md#https-without-a-reverse-proxy)).
-Without a proxy, nothing compresses the responses: pages and stylesheets are sent uncompressed.
+Responses are compressed by kura-cms itself, with or without a proxy.
 
 **With Let's Encrypt, automatically.** The domain must point to the server, and port 443 must reach kura-cms (Let's Encrypt
 checks the domain through it):
@@ -434,8 +420,7 @@ Leave `TRUST_PROXY` off without a proxy: otherwise any visitor could choose the 
 curl -fsSI https://photos.example.com/ | head -n 1
 
 # The health check is local only (unless HEALTH_PUBLIC=true): through the proxy it answers 404.
-curl -s -o /dev/null -w '%{http_code}
-' https://photos.example.com/api/health
+curl -s -o /dev/null -w '%{http_code}\n' https://photos.example.com/api/health
 
 # HTTP redirects to HTTPS.
 curl -sI http://photos.example.com/ | head -n 3
@@ -445,6 +430,9 @@ curl -m 5 http://photos.example.com:8080/api/health
 
 # Canonical links use the public address.
 curl -s https://photos.example.com/ | grep -o '<link rel="canonical"[^>]*>'
+
+# Pages arrive compressed (content-encoding: br).
+curl -s -o /dev/null -D - -H 'Accept-Encoding: br, gzip' https://photos.example.com/ | grep -i '^content-encoding'
 ```
 
 Then log in at `https://photos.example.com/admin` and change a setting: a **403** at that point means the `Host` header is

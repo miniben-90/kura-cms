@@ -3,7 +3,7 @@
 pub(crate) mod albums;
 mod auth;
 mod health;
-mod media;
+pub(crate) mod media;
 mod photos;
 mod redirects;
 mod settings;
@@ -94,6 +94,14 @@ pub fn router(state: AppState) -> Router {
     state.clone(),
     crate::site::cache::layer,
   ));
+
+  // Compression (`crate::compression`): on the fly for what the page cache did not compress already, then weak ETags
+  // on compressed responses.
+  app = app
+    .layer(crate::compression::layer())
+    .layer(axum::middleware::from_fn(
+      crate::compression::weak_etag_when_encoded,
+    ));
 
   // Baseline headers of every response (pages, API, media, **including page cache hits**). A response that sets
   // its own (administration, canvas: stricter CSP and `DENY`) keeps them.

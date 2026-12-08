@@ -106,7 +106,7 @@ delay only matters for changes made outside the administration (directly in the 
 | Variable | Default | Description |
 | --- | --- | --- |
 | `PAGE_CACHE_TTL_SECS` | `300` | Lifetime of a cached page, in seconds. `0` disables the cache. |
-| `PAGE_CACHE_MAX_MB` | `64` | Memory used by the cache of pages at most. "Page not found" answers have their own cache of an eighth of that size on top (8 MB by default), so that requests for random addresses cannot push the real pages out. |
+| `PAGE_CACHE_MAX_MB` | `64` | Memory used by the cache of pages at most. Pages are kept compressed (5 to 10 times smaller than their HTML), so 64 MB holds thousands of them. "Page not found" answers have their own cache of an eighth of that size on top (8 MB by default), so that requests for random addresses cannot push the real pages out. |
 
 ## Limits and timeouts
 
