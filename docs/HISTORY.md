@@ -3,6 +3,25 @@
 Dated log of the work, **newest first**: what was done, why, and how it was checked. The current status and the decisions
 are in `docs/ROADMAP.md`; add a section here at the end of each piece of work.
 
+## Memory kept while idle: the page cache (11/12/2026)
+- Reported: memory still growing after 3 days with no real traffic. Analysis of the whole server: the login throttle (capped at
+  50,000), the theme cache (one entry per theme), the background tasks (temporary-file sweep), the connections (permit dropped
+  with the connection, hyper timeouts) hold nothing that grows. Measured on the Docker image (`anon` of the cgroup):
+  - Docker's health check (a `curl` process every 30 s) and plain requests: 8,640 + 8,640 requests, **0 byte** of growth;
+    the kernel memory of the processes came back.
+  - **Bot traffic** (20,000 random paths, 3,000 `/?page=N`, `/photos?page=N`), three identical waves: 45 → 53 → 74 MB, still
+    74 MB after the pages' lifetime. The same with the page cache disabled: flat at 12.5 MB. Causes: the cache fills up to its
+    limit (`/?page=2999` answers the home page with 200, and `page` is part of the key: one entry per invented number); moka
+    only drops expired entries when it is used; glibc keeps the freed memory (trimmed only after image jobs).
+- Fix: every minute, `PageCache::sweep` (`run_pending_tasks` on both caches) then `release_free_memory` (`malloc_trim`);
+  `ENTRY_OVERHEAD` 1 KB per entry instead of 256 bytes (the real cost was about twice the counted weight); `PAGE_CACHE_MAX_MB`
+  default 16 instead of 64 (pages are compressed since 08/12).
+- Measured after the fix, same three waves: 33 → 35 → 41 MB at the peaks, 28 MB after 6 minutes idle (start: 12 MB). A trim
+  only when expired entries were dropped gave 32 → 43 → 61 MB, then 23 MB idle.
+- Not done: `?page=N` on a page without pagination still makes a separate entry (bounded by the size limit now); possible
+  follow-up: identical bodies shared, or such pages answered 404.
+- Checked: new test `the_sweep_drops_expired_entries_while_idle`; fmt, clippy, all server tests; the measurements above.
+
 ## Compression; theme files streamed (08/12/2026)
 - **Compression** (`api/src/compression.rs`), so far left to the reverse proxy (none with native HTTPS: pages went out uncompressed):
   - Page cache: a page of 1 KB or more is kept **compressed only**, brotli 6 and gzip 6, on a blocking thread before the miss is

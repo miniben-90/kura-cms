@@ -99,6 +99,8 @@ Complements the root `CLAUDE.md` (working method, commands, cross-cutting rules)
   (successful POST/PUT/PATCH/DELETE, except `/api/sessions`, `/api/tokens`, `/api/me/password`; `PATCH /api/me` does, the public name being the photo credit). A new write **outside `/api`** that changes what the
   public sees must call `state.page_cache.invalidate_all()`. Tests that modify the database **directly** must leave the cache disabled
   (`Config::for_tests`: TTL 0). 404 responses go to a separate, smaller cache (`PageCache::missing`): they must never evict real pages.
+  Every minute (`api::start`), `PageCache::sweep` drops expired entries, then `media::memory::release_free_memory` returns the
+  freed memory (moka only cleans on use, and glibc kept it: a crawled then idle server never came back down).
 - **Administration pages** (`admin/`): rendered server-side from **MiniJinja templates on disk** (`{THEMES_DIR}/admin/templates`, `admin/pages.rs`;
   never HTML in Rust code), **without JavaScript nor inline style** (CSP `default-src 'none'`), CSRF token on every `POST`, automatic escaping
   (never `|safe` on user input), validated `next` (`safe_next`). `admin` is a **reserved** theme name (`theme::ADMIN_PAGES_DIR`). Reference: `docs/ADMIN.md`.

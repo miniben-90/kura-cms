@@ -106,7 +106,7 @@ delay only matters for changes made outside the administration (directly in the 
 | Variable | Default | Description |
 | --- | --- | --- |
 | `PAGE_CACHE_TTL_SECS` | `300` | Lifetime of a cached page, in seconds. `0` disables the cache. |
-| `PAGE_CACHE_MAX_MB` | `64` | Memory used by the cache of pages at most. Pages are kept compressed (5 to 10 times smaller than their HTML), so 64 MB holds thousands of them. "Page not found" answers have their own cache of an eighth of that size on top (8 MB by default), so that requests for random addresses cannot push the real pages out. |
+| `PAGE_CACHE_MAX_MB` | `16` | Memory used by the cache of pages at most. Pages are kept compressed (5 to 10 times smaller than their HTML), so 16 MB holds thousands of them. "Page not found" answers have their own cache of an eighth of that size on top (2 MB by default), so that requests for random addresses cannot push the real pages out. Expired pages are dropped every minute and their memory returned, so an idle server goes back down after bots have crawled it. |
 
 ## Limits and timeouts
 
@@ -166,7 +166,7 @@ Extra settings go to `docker-compose.prod.yml`:
 ```ini
 MEDIA_CONCURRENCY=1
 MAX_IMAGE_MEGAPIXELS=100
-PAGE_CACHE_MAX_MB=32
+PAGE_CACHE_MAX_MB=8
 ```
 
 ### Slow upload connection (large files over ADSL or 4G)

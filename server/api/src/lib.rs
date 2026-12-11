@@ -157,6 +157,17 @@ async fn run() -> anyhow::Result<()> {
       media.sweep_tmp(std::time::Duration::from_secs(3600)).await;
     }
   });
+  // Every minute, also when no request comes: the page cache's expired entries are dropped, then the memory freed
+  // since the last minute (those entries, pages evicted to stay under the size limit, rendering buffers) is returned
+  // to the system. Only on expired entries, a crawl left the server at three times its idle size (measured).
+  let page_cache = state.page_cache.clone();
+  tokio::spawn(async move {
+    loop {
+      tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+      page_cache.sweep();
+      media::memory::release_free_memory();
+    }
+  });
   if state.config.public_url.is_none() {
     tracing::warn!(
       "PUBLIC_URL is not set: canonical links, the sitemap and feeds use the request's Host header; set it in production"

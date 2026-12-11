@@ -11,7 +11,10 @@
 //! - **Lifetime**: `PAGE_CACHE_TTL_SECS` (300 s by default). It bounds the delay of a **scheduled**
 //!   publication (`published_at` in the future), whose visibility changes without any write.
 //! - **Size**: `PAGE_CACHE_MAX_MB`. Keys ignore every parameter other than `page` and `album`, so that
-//!   memory cannot be filled with `?x=1`, `?x=2`…
+//!   memory cannot be filled with `?x=1`, `?x=2`… Each entry also counts [`ENTRY_OVERHEAD`] for what is not its body.
+//! - **Idle**: expired entries are only dropped when the cache is used, and the freed memory stayed with the allocator:
+//!   a server crawled by bots (every `?page=N`, random paths), then left alone, kept that memory for days. Every minute
+//!   (`api::start`), [`PageCache::sweep`] drops the expired entries and the freed memory is returned to the system.
 //! - **404 pages** are kept in a separate, smaller cache (1/8 of the size): any visitor can ask for endless random paths,
 //!   and in a shared cache those 404 entries evicted the real pages (the home page, after one flood). Now they only evict
 //!   each other, and a path probed again and again (`/wp-login.php`) is still answered from memory.
@@ -51,8 +54,12 @@ use crate::{
 /// Beyond this, a response is not kept (it is simply served).
 const MAX_ENTRY_BYTES: usize = 8 * 1024 * 1024;
 
-/// Part of `PAGE_CACHE_MAX_MB` given to 404 responses, on top of it (1/8: 8 MB with the default 64 MB).
+/// Part of `PAGE_CACHE_MAX_MB` given to 404 responses, on top of it (1/8: 2 MB with the default 16 MB).
 const MISSING_SHARE: u64 = 8;
+
+/// Memory of an entry besides its body: the key, the headers, the cache's own bookkeeping, the allocations' headers.
+/// Measured: 26,000 bot requests filled the server with about twice the weight counted with 256 bytes per entry.
+const ENTRY_OVERHEAD: usize = 1024;
 
 struct Cached {
   status: StatusCode,
@@ -102,7 +109,7 @@ impl PageCache {
         Cache::builder()
           .max_capacity(capacity)
           .weigher(|key: &String, v: &Arc<Cached>| {
-            u32::try_from(key.len() + v.body.len() + 256).unwrap_or(u32::MAX)
+            u32::try_from(key.len() + v.body.len() + ENTRY_OVERHEAD).unwrap_or(u32::MAX)
           })
           .time_to_live(Duration::from_secs(ttl_secs))
           .build()
@@ -113,6 +120,20 @@ impl PageCache {
       missing: build(bytes / MISSING_SHARE),
       generation: AtomicU64::new(0),
     }
+  }
+
+  /// Drops the expired (and invalidated) entries now, instead of at the cache's next use. Returns whether entries
+  /// were dropped, i.e. memory freed (to return to the system: `media::memory::release_free_memory`).
+  pub fn sweep(&self) -> bool {
+    let mut dropped = false;
+    for c in [&self.cache, &self.missing].into_iter().flatten() {
+      // The count lags behind recent insertions (applied by the maintenance): they can only hide a drop, which the
+      // next sweep then reports.
+      let before = c.entry_count();
+      c.run_pending_tasks();
+      dropped |= c.entry_count() < before;
+    }
+    dropped
   }
 
   /// The cache an entry of this status goes to.
@@ -508,6 +529,27 @@ mod tests {
     assert!(c.get("/wp-login.php").is_some());
     c.invalidate_all();
     assert!(c.get("/wp-login.php").is_none() && c.get("home").is_none());
+  }
+
+  /// Expired entries go at the sweep, without any request; a sweep with nothing to drop says so.
+  #[test]
+  fn the_sweep_drops_expired_entries_while_idle() {
+    let c = PageCache::new(1, 8);
+    for i in 0..50 {
+      c.insert_if_current(format!("/p{i}"), page(b"x"), c.generation());
+    }
+    assert!(!c.sweep(), "nothing expired yet");
+    assert_eq!(c.cache.as_ref().unwrap().entry_count(), 50);
+    std::thread::sleep(Duration::from_millis(1100));
+    assert!(c.sweep(), "expired entries dropped");
+    assert_eq!(c.cache.as_ref().unwrap().entry_count(), 0);
+    assert!(!c.sweep());
+    // An invalidation (admin change) is also completed by the sweep.
+    c.insert_if_current("/p".into(), page(b"x"), c.generation());
+    c.sweep();
+    c.invalidate_all();
+    assert!(c.sweep());
+    assert!(!PageCache::new(0, 8).sweep(), "disabled cache");
   }
 
   #[test]

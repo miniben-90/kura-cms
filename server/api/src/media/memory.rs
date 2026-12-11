@@ -47,6 +47,12 @@ pub fn limit_arenas() {
   }
 }
 
+/// Returns the free memory of the allocator to the system now (glibc; nothing elsewhere). For memory freed outside
+/// image jobs, e.g. the page cache's expired entries (`site::cache::PageCache::sweep`).
+pub fn release_free_memory() {
+  trim();
+}
+
 #[cfg(all(target_os = "linux", target_env = "gnu"))]
 fn trim() {
   unsafe extern "C" {

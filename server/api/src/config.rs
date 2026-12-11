@@ -46,7 +46,7 @@ pub struct Config {
   pub public_url: Option<String>,
   /// Lifetime of a cached page, in seconds (`PAGE_CACHE_TTL_SECS`, default 300; 0 = cache disabled).
   pub page_cache_ttl_secs: u64,
-  /// Maximum memory of the page cache, in MB (`PAGE_CACHE_MAX_MB`, default 64).
+  /// Maximum memory of the page cache, in MB (`PAGE_CACHE_MAX_MB`, default 16: pages are kept compressed).
   pub page_cache_max_mb: u64,
   /// Trusts `X-Forwarded-For` for the client address (`TRUST_PROXY=true`, only behind a trusted reverse
   /// proxy: otherwise anyone could spoof their address and bypass login throttling).
@@ -191,7 +191,7 @@ impl Config {
       })?,
       Err(_) => 300,
     };
-    let page_cache_max_mb = env_positive::<u64>("PAGE_CACHE_MAX_MB", 64)?;
+    let page_cache_max_mb = env_positive::<u64>("PAGE_CACHE_MAX_MB", 16)?;
 
     let source_url = env::var("SOURCE_URL")
       .ok()
